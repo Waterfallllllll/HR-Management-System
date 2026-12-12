@@ -1,5 +1,19 @@
 # Прогресс
 
+## 2026-12-12 — Журнал
+
+Собран `/audit`. Описание «Who changed what». Фильтр Type: All, Employees, Leave, Offboarding. В адресе это `entityType`: пусто, `Employee`, `LeaveRequest`, `OffboardingRecord`. Неизвестный тип и страница дальше последней уходят на канонический адрес. Пустой фильтр в query не пишется.
+
+Таблица: Time, Event, Record, HR employee. Время как `Dec 12, 2:30 PM`. Событие — английская подпись действия, не имя enum. Record — ссылка на карточку сотрудника, заявку или процедуру. Чужой тип, например вход, остаётся в общем списке без ссылки. 20 строк, новые сверху. Кнопок изменения нет.
+
+Пустая база: «No activity yet», «Employee profiles, leave decisions, and offboarding will show up here», без кнопки. Фильтр без строк: то же название, «Change the query or reset the filters», «Reset filters».
+
+Записей ещё нет: `listAudit` возвращает пустой список, пока нет схемы Prisma. Новых переменных `.env` нет. Схема базы не менялась.
+
+Файлы: `app/(app)/audit/page.tsx`, `app/(app)/audit/loading.tsx`, `components/audit/audit-filters.tsx`, `components/audit/audit-table.tsx`, `lib/hr/audit.ts`, `lib/hr/audit.test.ts`, `lib/validators/audit-list.ts`, `lib/validators/audit-list.test.ts`.
+
+`npm run lint`, `npm test` и `npm run build` прошли. Тесты покрывают query, 20 строк, порядок по времени, английские подписи и ссылки трёх типов. Правила дней отпуска и пересечений не менялись.
+
 ## 2026-12-12 — Обзор
 
 Собран экран `/`. Описание «Company status for today». Четыре карточки: «All employees» ведёт на `/employees`, «Active» на `/employees?status=ACTIVE`, «New» на `/onboarding` (это статус `ONBOARDING`, не «создан за 30 дней»), «Awaiting decision» на `/leaves?status=PENDING`. Число — ссылка вместе с подписью.
