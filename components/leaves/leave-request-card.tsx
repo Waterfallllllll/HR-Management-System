@@ -39,6 +39,7 @@ export function LeaveRequestCard({
         <div className="flex flex-col items-start gap-3 min-[1024px]:items-end">
           <StatusBadge kind="leave" status={request.status} />
           <LeaveRequestActions
+            leaveRequestId={request.id}
             status={request.status}
             type={request.type}
             employeeStatus={request.employeeStatus}

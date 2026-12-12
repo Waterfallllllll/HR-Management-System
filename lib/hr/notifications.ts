@@ -2,9 +2,12 @@ import { Resend } from "resend";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import type { LeaveType } from "@/lib/hr/employee-card";
 import {
   NOTIFICATION_SUBJECT,
   activationEmailBody,
+  leaveApprovedEmailBody,
+  leaveRejectedEmailBody,
 } from "@/lib/hr/notification-copy";
 
 const DEFAULT_FROM = "Northwind HR <hr@northwind.example>";
@@ -32,6 +35,70 @@ export async function queueEmployeeActivated(
       employeeId: input.employeeId,
       relatedType: "Employee",
       relatedId: input.employeeId,
+    },
+    select: { id: true },
+  });
+}
+
+export async function queueLeaveApproved(
+  tx: Prisma.TransactionClient,
+  input: {
+    leaveRequestId: string;
+    employeeId: string;
+    email: string;
+    type: LeaveType;
+    startDate: string;
+    endDate: string;
+    countedDays: number;
+  },
+): Promise<{ id: string }> {
+  return tx.notification.create({
+    data: {
+      type: "LEAVE_APPROVED",
+      status: "PENDING",
+      toEmail: input.email,
+      subject: NOTIFICATION_SUBJECT.LEAVE_APPROVED,
+      body: leaveApprovedEmailBody(
+        input.type,
+        input.startDate,
+        input.endDate,
+        input.countedDays,
+      ),
+      employeeId: input.employeeId,
+      relatedType: "LeaveRequest",
+      relatedId: input.leaveRequestId,
+    },
+    select: { id: true },
+  });
+}
+
+export async function queueLeaveRejected(
+  tx: Prisma.TransactionClient,
+  input: {
+    leaveRequestId: string;
+    employeeId: string;
+    email: string;
+    type: LeaveType;
+    startDate: string;
+    endDate: string;
+    reason: string;
+  },
+): Promise<{ id: string }> {
+  return tx.notification.create({
+    data: {
+      type: "LEAVE_REJECTED",
+      status: "PENDING",
+      toEmail: input.email,
+      subject: NOTIFICATION_SUBJECT.LEAVE_REJECTED,
+      body: leaveRejectedEmailBody(
+        input.type,
+        input.startDate,
+        input.endDate,
+        input.reason,
+      ),
+      employeeId: input.employeeId,
+      relatedType: "LeaveRequest",
+      relatedId: input.leaveRequestId,
     },
     select: { id: true },
   });

@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -23,6 +24,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  approveLeaveRequest,
+  cancelLeaveRequest,
+  rejectLeaveRequest,
+} from "@/lib/actions/leaves";
 import type { LeaveType } from "@/lib/hr/employee-card";
 import type { EmployeeStatus } from "@/lib/hr/employees";
 import {
@@ -45,10 +51,12 @@ const reasonClassName =
   "min-h-20 w-full rounded-sm border-outline bg-surface px-3 py-2 text-sm leading-5 text-on-surface placeholder:text-placeholder focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary";
 
 export function LeaveRequestActions({
+  leaveRequestId,
   status,
   type,
   employeeStatus,
 }: {
+  leaveRequestId: string;
   status: LeaveRequestCard["status"];
   type: LeaveType;
   employeeStatus: EmployeeStatus;
@@ -61,57 +69,126 @@ export function LeaveRequestActions({
 
   return (
     <div className="flex flex-wrap gap-2">
-      {commands.includes("approve") ? <ApproveLeaveDialog type={type} /> : null}
-      {commands.includes("reject") ? <RejectLeaveDialog /> : null}
-      {commands.includes("cancel") ? <CancelLeaveDialog type={type} /> : null}
+      {commands.includes("approve") ? (
+        <ApproveLeaveDialog leaveRequestId={leaveRequestId} type={type} />
+      ) : null}
+      {commands.includes("reject") ? (
+        <RejectLeaveDialog leaveRequestId={leaveRequestId} />
+      ) : null}
+      {commands.includes("cancel") ? (
+        <CancelLeaveDialog leaveRequestId={leaveRequestId} type={type} />
+      ) : null}
     </div>
   );
 }
 
-function ApproveLeaveDialog({ type }: { type: LeaveType }) {
+function ApproveLeaveDialog({
+  leaveRequestId,
+  type,
+}: {
+  leaveRequestId: string;
+  type: LeaveType;
+}) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const busy = useRef(false);
+
   return (
-    <ConfirmDialog
-      title={LEAVE_DIALOG.approveTitle}
-      description={approveLeaveDescription(type)}
-      confirmLabel={LEAVE_DIALOG.approveConfirm}
-      trigger={
-        <Button type="button" className={primaryActionClassName}>
-          Approve
-        </Button>
-      }
-      onConfirm={() => {
-        // approveLeaveRequest появится вместе с сервисом отпусков.
-      }}
-    />
+    <div className="flex flex-col items-start gap-2">
+      <ConfirmDialog
+        title={LEAVE_DIALOG.approveTitle}
+        description={approveLeaveDescription(type)}
+        confirmLabel={LEAVE_DIALOG.approveConfirm}
+        trigger={
+          <Button type="button" className={primaryActionClassName}>
+            Approve
+          </Button>
+        }
+        onConfirm={() => {
+          if (busy.current) {
+            return;
+          }
+          busy.current = true;
+          void (async () => {
+            setError(null);
+            const result = await approveLeaveRequest({ leaveRequestId });
+            busy.current = false;
+            if (!result.ok) {
+              setError(result.error.message);
+              return;
+            }
+            router.refresh();
+          })();
+        }}
+      />
+      {error ? (
+        <p className={errorClassName} role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
-function CancelLeaveDialog({ type }: { type: LeaveType }) {
+function CancelLeaveDialog({
+  leaveRequestId,
+  type,
+}: {
+  leaveRequestId: string;
+  type: LeaveType;
+}) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const busy = useRef(false);
+
   return (
-    <ConfirmDialog
-      title={LEAVE_DIALOG.cancelTitle}
-      description={cancelLeaveDescription(type)}
-      confirmLabel={LEAVE_DIALOG.cancelConfirm}
-      trigger={
-        <Button type="button" className={primaryActionClassName}>
-          Cancel leave
-        </Button>
-      }
-      onConfirm={() => {
-        // cancelLeaveRequest появится вместе с сервисом отпусков.
-      }}
-    />
+    <div className="flex flex-col items-start gap-2">
+      <ConfirmDialog
+        title={LEAVE_DIALOG.cancelTitle}
+        description={cancelLeaveDescription(type)}
+        confirmLabel={LEAVE_DIALOG.cancelConfirm}
+        trigger={
+          <Button type="button" className={primaryActionClassName}>
+            Cancel leave
+          </Button>
+        }
+        onConfirm={() => {
+          if (busy.current) {
+            return;
+          }
+          busy.current = true;
+          void (async () => {
+            setError(null);
+            const result = await cancelLeaveRequest({ leaveRequestId });
+            busy.current = false;
+            if (!result.ok) {
+              setError(result.error.message);
+              return;
+            }
+            router.refresh();
+          })();
+        }}
+      />
+      {error ? (
+        <p className={errorClassName} role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
-function RejectLeaveDialog() {
+function RejectLeaveDialog({ leaveRequestId }: { leaveRequestId: string }) {
+  const router = useRouter();
   const reasonRef = useRef<HTMLTextAreaElement>(null);
   const [open, setOpen] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm<{ decisionNote: string }>({
     resolver: zodResolver(rejectLeaveSchema),
     mode: "onTouched",
@@ -124,6 +201,7 @@ function RejectLeaveDialog() {
 
   function close() {
     setOpen(false);
+    setFormError(null);
     reset({ decisionNote: "" });
   }
 
@@ -150,11 +228,32 @@ function RejectLeaveDialog() {
           method="post"
           aria-label="Reject this request"
           className="flex flex-col gap-4"
-          onSubmit={handleSubmit(() => {
+          onSubmit={handleSubmit(async (values) => {
+            setFormError(null);
+            const result = await rejectLeaveRequest({
+              leaveRequestId,
+              decisionNote: values.decisionNote,
+            });
+
+            if (!result.ok) {
+              const message = result.error.fieldErrors?.decisionNote?.[0];
+              if (message) {
+                setError("decisionNote", { message });
+                return;
+              }
+              setFormError(result.error.message);
+              return;
+            }
+
             close();
-            // rejectLeaveRequest появится вместе с сервисом отпусков.
+            router.refresh();
           })}
         >
+          {formError ? (
+            <p className={errorClassName} role="alert">
+              {formError}
+            </p>
+          ) : null}
           <AlertDialogHeader className="place-items-start text-left">
             <AlertDialogTitle className="text-base leading-6 font-semibold text-on-surface">
               {LEAVE_DIALOG.rejectTitle}
@@ -200,7 +299,12 @@ function RejectLeaveDialog() {
             >
               Cancel
             </AlertDialogCancel>
-            <Button type="submit" className={dangerActionClassName}>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
+              className={dangerActionClassName}
+            >
               {LEAVE_DIALOG.rejectConfirm}
             </Button>
           </AlertDialogFooter>

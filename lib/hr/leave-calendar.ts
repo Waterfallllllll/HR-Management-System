@@ -196,7 +196,10 @@ export function buildLeaveCalendar(
   };
 }
 
-/** Пока нет схемы Prisma, заявок на сетке нет. Праздники берутся из политики. */
+/**
+ * Пустой месяц с корпоративными днями из политики.
+ * Страница читает заявки через `loadLeaveCalendar`.
+ */
 export async function getLeaveCalendar(month: string): Promise<LeaveCalendarMonth> {
   return buildLeaveCalendar(month, [], COMPANY_HOLIDAYS);
 }

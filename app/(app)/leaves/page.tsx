@@ -9,11 +9,8 @@ import { LeaveTable } from "@/components/leaves/leave-table";
 import { primaryActionClassName } from "@/components/shared/action-links";
 import { EmptyState } from "@/components/shared/empty-state";
 import { todayIso } from "@/lib/hr/dates";
-import {
-  LEAVE_PAGE_SIZE,
-  leaveListHref,
-  listLeaves,
-} from "@/lib/hr/leaves";
+import { listLeaves } from "@/lib/hr/leave-service";
+import { LEAVE_PAGE_SIZE, leaveListHref } from "@/lib/hr/leaves";
 import { parseLeaveListQuery } from "@/lib/validators/leave-list";
 
 export const metadata: Metadata = {

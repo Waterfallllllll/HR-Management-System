@@ -5,8 +5,8 @@ import { todayIso } from "@/lib/hr/dates";
 import {
   listActiveEmployees,
   listHolidayDates,
-  preselectedEmployeeId,
-} from "@/lib/hr/leaves";
+} from "@/lib/hr/leave-service";
+import { preselectedEmployeeId } from "@/lib/hr/leaves";
 import { emptyLeaveForm } from "@/lib/validators/leave";
 
 export const metadata: Metadata = {
@@ -22,7 +22,10 @@ export default async function NewLeavePage({
   searchParams,
 }: PageProps<"/leaves/new">) {
   const params = await searchParams;
-  const employees = await listActiveEmployees();
+  const [employees, holidays] = await Promise.all([
+    listActiveEmployees(),
+    listHolidayDates(),
+  ]);
   const employeeId = preselectedEmployeeId(
     employees,
     firstQueryValue(
@@ -34,7 +37,7 @@ export default async function NewLeavePage({
     <LeaveForm
       today={todayIso()}
       employees={employees}
-      holidays={listHolidayDates()}
+      holidays={holidays}
       cancelHref="/leaves"
       defaultValues={{ ...emptyLeaveForm, employeeId }}
     />

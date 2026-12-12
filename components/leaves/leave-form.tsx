@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { DateField } from "@/components/leaves/date-field";
@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { createLeaveRequest } from "@/lib/actions/leaves";
 import {
   LEAVE_TYPE_LABEL,
   LEAVE_TYPES,
@@ -54,6 +55,7 @@ export function LeaveForm({
   const employeeKey = employees
     .map((employee) => `${employee.id}\0${employee.startDate}`)
     .join("\n");
+  const [formError, setFormError] = useState<string | null>(null);
   const holidayKey = holidays.join("\n");
   const schema = useMemo(
     () =>
@@ -73,6 +75,7 @@ export function LeaveForm({
     register,
     control,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<LeaveFormInput>({
     resolver: zodResolver(schema),
@@ -100,10 +103,35 @@ export function LeaveForm({
       method="post"
       aria-label="New request"
       className="flex w-full max-w-[720px] flex-col gap-4 rounded-md border border-outline bg-surface p-5 shadow-sm"
-      onSubmit={handleSubmit(() => {
-        // Заявка и снимок дней появятся вместе с сервисом отпусков.
+      onSubmit={handleSubmit(async (values) => {
+        setFormError(null);
+        const result = await createLeaveRequest(values);
+
+        if (result.ok) {
+          return;
+        }
+
+        const fieldErrors = result.error.fieldErrors;
+        if (fieldErrors) {
+          for (const [field, messages] of Object.entries(fieldErrors)) {
+            const message = messages[0];
+            if (!message || !isLeaveField(field)) {
+              continue;
+            }
+            setError(field, { message });
+          }
+        }
+
+        if (!fieldErrors) {
+          setFormError(result.error.message);
+        }
       })}
     >
+      {formError ? (
+        <p className={errorClassName} role="alert">
+          {formError}
+        </p>
+      ) : null}
       <div className="grid grid-cols-1 gap-4 min-[1024px]:grid-cols-2">
         <Field className="min-w-0 gap-1">
           <FieldLabel htmlFor="leave-employee" className={labelClassName}>
@@ -292,5 +320,15 @@ export function LeaveForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+function isLeaveField(field: string): field is keyof LeaveFormInput {
+  return (
+    field === "employeeId" ||
+    field === "type" ||
+    field === "startDate" ||
+    field === "endDate" ||
+    field === "comment"
   );
 }

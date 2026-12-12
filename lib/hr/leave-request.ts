@@ -109,11 +109,3 @@ export function formatDecisionTime(iso: string | null): string | null {
 
   return `${month} ${day}, ${hour12}:${minutes} ${period}`;
 }
-
-/** Пока нет схемы Prisma, карточки заявки нет. */
-export async function getLeaveRequest(
-  id: string,
-): Promise<LeaveRequestCard | null> {
-  void id;
-  return null;
-}

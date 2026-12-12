@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { LeaveRequestCard } from "@/components/leaves/leave-request-card";
-import { getLeaveRequest } from "@/lib/hr/leave-request";
+import { getLeaveRequest } from "@/lib/hr/leave-service";
 
 export const metadata: Metadata = {
   title: "Request",

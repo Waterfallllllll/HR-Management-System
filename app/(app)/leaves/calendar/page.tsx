@@ -7,11 +7,8 @@ import { PageDescription } from "@/components/layout/page-description";
 import { LeaveCalendarGrid } from "@/components/leaves/leave-calendar-grid";
 import { EmptyState } from "@/components/shared/empty-state";
 import { todayIso } from "@/lib/hr/dates";
-import {
-  getLeaveCalendar,
-  leaveCalendarHref,
-  shiftYearMonth,
-} from "@/lib/hr/leave-calendar";
+import { leaveCalendarHref, shiftYearMonth } from "@/lib/hr/leave-calendar";
+import { loadLeaveCalendar } from "@/lib/hr/leave-service";
 import { parseLeaveCalendarQuery } from "@/lib/validators/leave-calendar";
 
 export const metadata: Metadata = {
@@ -29,7 +26,7 @@ export default async function LeaveCalendarPage({
     redirect(parsed.redirectHref);
   }
 
-  const calendar = await getLeaveCalendar(parsed.month);
+  const calendar = await loadLeaveCalendar(parsed.month);
 
   return (
     <div className="flex flex-col gap-4">

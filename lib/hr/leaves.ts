@@ -1,5 +1,4 @@
 import type { LeaveStatus, LeaveType } from "@/lib/hr/employee-card";
-import { companyHolidayDates } from "@/lib/hr/policy";
 
 export const LEAVE_PAGE_SIZE = 10;
 
@@ -75,27 +74,4 @@ export function preselectedEmployeeId(
   return employees.some((employee) => employee.id === employeeId)
     ? employeeId
     : "";
-}
-
-/** Пока нет таблицы Holiday, форма считает дни по трём корпоративным датам из ТЗ. */
-export function listHolidayDates(): readonly string[] {
-  return companyHolidayDates();
-}
-
-/** Пока нет схемы Prisma, активных сотрудников нет. */
-export async function listActiveEmployees(): Promise<LeaveEmployeeOption[]> {
-  return [];
-}
-
-/** Пока нет схемы Prisma, заявок и сотрудников для фильтра нет. */
-export async function listLeaves(
-  query: LeaveListQuery,
-): Promise<LeaveListResult> {
-  return {
-    items: [],
-    employees: [],
-    page: query.page,
-    pageSize: LEAVE_PAGE_SIZE,
-    total: 0,
-  };
 }
