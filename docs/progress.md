@@ -1,5 +1,17 @@
 # Прогресс
 
+## 2026-12-12 — Схема Prisma
+
+В схеме модели раздела 12 ТЗ: `User`, `Department`, `Employee`, `LeaveBalance`, `LeaveRequest`, `OnboardingTask`, `OffboardingRecord`, `OffboardingTask`, `Holiday`, `Notification`, `AuditLog`. Идентификаторы `cuid`. Зарплата `Decimal(12, 2)`. Календарные даты — `date`. Время событий — `timestamptz(3)`. Связи `onDelete: Restrict`. `User` с `Employee` не связан. Доступные дни отдельным полем не хранятся. Один открытый offboarding уникальным индексом не ограничен.
+
+Миграция `20261212160000_init` применена к временной локальной PostgreSQL: типы колонок и запрет удаления совпали со схемой, расхождений нет. Сервер после проверки остановлен. Клиент один: `lib/db/prisma.ts` через `PrismaPg`, синглтон на `globalThis`. Каталог `generated/` по-прежнему не коммитится.
+
+Новых переменных `.env` нет.
+
+Файлы: `prisma/schema.prisma`, `prisma/migrations/20261212160000_init/migration.sql`, `prisma/migrations/migration_lock.toml`, `lib/db/prisma.ts`, `eslint.config.mjs`, `docs/TZ.md`, `docs/architecture.md`.
+
+`npm run lint`, `npm test` и `npm run build` прошли. Тесты: 109, без изменений правил дней, пересечений и статусов.
+
 ## 2026-12-12 — Журнал
 
 Собран `/audit`. Описание «Who changed what». Фильтр Type: All, Employees, Leave, Offboarding. В адресе это `entityType`: пусто, `Employee`, `LeaveRequest`, `OffboardingRecord`. Неизвестный тип и страница дальше последней уходят на канонический адрес. Пустой фильтр в query не пишется.

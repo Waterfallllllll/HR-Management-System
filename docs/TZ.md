@@ -620,7 +620,7 @@ type ActionResult<T> =
 
 ## 12. Модели Prisma и ER-диаграмма
 
-Идентификаторы — `cuid`. Деньги — `Decimal(12, 2)`. Календарные даты — `DateTime @db.Date`. Время событий — `DateTime` с часовым поясом в смысле Prisma (`timestamptz` на PostgreSQL).
+Идентификаторы — `cuid`. Деньги — `Decimal(12, 2)`. Календарные даты — `DateTime @db.Date`. Время событий — `DateTime @db.Timestamptz(3)` (`timestamptz` на PostgreSQL). Доступные дни отдельным полем не хранятся.
 
 `onDelete` у связей на сотрудника и пользователя — `Restrict`. Каскадного удаления нет.
 
@@ -723,7 +723,7 @@ model User {
   name         String
   passwordHash String
   role         UserRole @default(ADMIN)
-  createdAt    DateTime @default(now())
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
 
   auditLogs            AuditLog[]
   leaveDecisions       LeaveRequest[]      @relation("LeaveDecider")
@@ -752,8 +752,8 @@ model Employee {
   startDate       DateTime       @db.Date
   status          EmployeeStatus @default(ONBOARDING)
   terminationDate DateTime?      @db.Date
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  createdAt       DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @db.Timestamptz(3)
 
   leaveRequests    LeaveRequest[]
   leaveBalances    LeaveBalance[]
@@ -776,8 +776,8 @@ model LeaveBalance {
   entitledDays   Int
   usedDays       Int       @default(0)
   adjustmentDays Int       @default(0)
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
 
   @@unique([employeeId, year, leaveType])
 }
@@ -795,9 +795,9 @@ model LeaveRequest {
   decisionNote String?
   decidedById  String?
   decidedBy    User?       @relation("LeaveDecider", fields: [decidedById], references: [id], onDelete: Restrict)
-  decidedAt    DateTime?
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  decidedAt    DateTime?   @db.Timestamptz(3)
+  createdAt    DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime    @updatedAt @db.Timestamptz(3)
 
   @@index([employeeId, status])
   @@index([status, startDate])
@@ -816,11 +816,11 @@ model OnboardingTask {
   status        TaskStatus   @default(TODO)
   dueDate       DateTime     @db.Date
   sortOrder     Int
-  completedAt   DateTime?
+  completedAt   DateTime?    @db.Timestamptz(3)
   completedById String?
   completedBy   User?        @relation("OnboardingCompleter", fields: [completedById], references: [id], onDelete: Restrict)
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @db.Timestamptz(3)
 
   @@unique([employeeId, templateKey])
   @@index([employeeId, status])
@@ -837,10 +837,10 @@ model OffboardingRecord {
   reasonNote             String?
   previousEmployeeStatus EmployeeStatus
   status                 OffboardingStatus  @default(IN_PROGRESS)
-  completedAt            DateTime?
-  cancelledAt            DateTime?
-  createdAt              DateTime           @default(now())
-  updatedAt              DateTime           @updatedAt
+  completedAt            DateTime?         @db.Timestamptz(3)
+  cancelledAt            DateTime?         @db.Timestamptz(3)
+  createdAt              DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime           @updatedAt @db.Timestamptz(3)
   tasks                  OffboardingTask[]
 
   @@index([employeeId, status])
@@ -858,11 +858,11 @@ model OffboardingTask {
   required      Boolean
   status        TaskStatus        @default(TODO)
   sortOrder     Int
-  completedAt   DateTime?
+  completedAt   DateTime?    @db.Timestamptz(3)
   completedById String?
   completedBy   User?             @relation("OffboardingCompleter", fields: [completedById], references: [id], onDelete: Restrict)
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime          @updatedAt @db.Timestamptz(3)
 
   @@unique([offboardingId, templateKey])
   @@index([offboardingId, status])
@@ -886,8 +886,8 @@ model Notification {
   relatedType String?
   relatedId   String?
   error       String?
-  sentAt      DateTime?
-  createdAt   DateTime           @default(now())
+  sentAt      DateTime?          @db.Timestamptz(3)
+  createdAt   DateTime           @default(now()) @db.Timestamptz(3)
 
   @@index([status, createdAt])
   @@index([employeeId])
@@ -902,7 +902,7 @@ model AuditLog {
   entityId   String
   summary    String
   metadata   Json?
-  createdAt  DateTime    @default(now())
+  createdAt  DateTime    @default(now()) @db.Timestamptz(3)
 
   @@index([createdAt])
   @@index([entityType, entityId])
