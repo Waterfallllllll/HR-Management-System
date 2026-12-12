@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseAuditListQuery } from "@/lib/validators/audit-list";
+import { parseAuditApiQuery, parseAuditListQuery } from "@/lib/validators/audit-list";
 
 describe("parseAuditListQuery", () => {
   it("omits an empty filter and the first page", () => {
@@ -39,6 +39,20 @@ describe("parseAuditListQuery", () => {
       query: { entityType: "OffboardingRecord", page: 2 },
       href: "/audit?entityType=OffboardingRecord&page=2",
       redirectHref: null,
+    });
+  });
+
+  it("rejects an unknown entity type and keeps a valid page", () => {
+    expect(parseAuditApiQuery(new URLSearchParams("entityType=User")).ok).toBe(
+      false,
+    );
+    expect(
+      parseAuditApiQuery(
+        new URLSearchParams("entityType=LeaveRequest&page=2"),
+      ),
+    ).toEqual({
+      ok: true,
+      query: { entityType: "LeaveRequest", page: 2 },
     });
   });
 

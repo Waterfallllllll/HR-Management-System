@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+
 import { formatDecisionTime } from "@/lib/hr/leave-request";
 
 export const AUDIT_PAGE_SIZE = 20;
@@ -228,9 +229,3 @@ export async function writeAuditLog(
   });
 }
 
-/** Пока нет сервиса чтения журнала из базы — пустой список. */
-export async function listAudit(
-  query: AuditListQuery,
-): Promise<AuditListResult> {
-  return buildAuditList([], query);
-}

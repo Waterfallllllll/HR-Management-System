@@ -6,7 +6,8 @@ import { AuditFilters } from "@/components/audit/audit-filters";
 import { AuditTable } from "@/components/audit/audit-table";
 import { PageDescription } from "@/components/layout/page-description";
 import { EmptyState } from "@/components/shared/empty-state";
-import { AUDIT_PAGE_SIZE, auditListHref, listAudit } from "@/lib/hr/audit";
+import { AUDIT_PAGE_SIZE, auditListHref } from "@/lib/hr/audit";
+import { listAudit } from "@/lib/hr/audit-service";
 import { parseAuditListQuery } from "@/lib/validators/audit-list";
 
 export const metadata: Metadata = {

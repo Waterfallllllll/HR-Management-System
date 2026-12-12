@@ -1,8 +1,11 @@
+import { prisma } from "@/lib/db/prisma";
 import type { LeaveStatus, LeaveType, OffboardingCaseStatus } from "@/lib/hr/employee-card";
 import {
   employeeCardHref,
   requiredProgressLabel,
+  requiredTaskCounts,
 } from "@/lib/hr/employee-card";
+import { isoFromDate } from "@/lib/hr/calendar-date";
 import { addIsoDays, isIsoDate } from "@/lib/hr/dates";
 import type { EmployeeStatus } from "@/lib/hr/employees";
 import { employeeListHref } from "@/lib/hr/employees";
@@ -508,7 +511,136 @@ function emptySource(): DashboardSource {
   };
 }
 
-/** Пока нет схемы Prisma, обзор читает пустую сводку. */
+function personName(firstName: string, lastName: string): string {
+  return `${firstName} ${lastName}`.trim();
+}
+
+async function readDashboardSource(): Promise<DashboardSource> {
+  const [employees, leaves, offboarding, onboarding, holidays, activity] =
+    await Promise.all([
+      prisma.employee.findMany({
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          status: true,
+          startDate: true,
+          department: { select: { name: true } },
+        },
+      }),
+      prisma.leaveRequest.findMany({
+        select: {
+          id: true,
+          type: true,
+          status: true,
+          startDate: true,
+          endDate: true,
+          employee: { select: { firstName: true, lastName: true } },
+        },
+      }),
+      prisma.offboardingRecord.findMany({
+        where: { status: "IN_PROGRESS" },
+        select: {
+          id: true,
+          status: true,
+          terminationDate: true,
+          employee: { select: { firstName: true, lastName: true } },
+          tasks: { select: { required: true, status: true } },
+        },
+      }),
+      prisma.employee.findMany({
+        where: { status: "ONBOARDING" },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          status: true,
+          startDate: true,
+          onboardingTasks: { select: { required: true, status: true } },
+        },
+      }),
+      prisma.holiday.findMany({
+        select: { date: true },
+        orderBy: { date: "asc" },
+      }),
+      prisma.auditLog.findMany({
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: RECENT_ACTIVITY_LIMIT,
+        select: {
+          id: true,
+          createdAt: true,
+          summary: true,
+          entityType: true,
+          entityId: true,
+        },
+      }),
+    ]);
+
+  return {
+    employees: employees.map((employee) => ({
+      id: employee.id,
+      firstName: employee.firstName,
+      lastName: employee.lastName,
+      departmentName: employee.department.name,
+      status: employee.status,
+      startDate: isoFromDate(employee.startDate),
+    })),
+    leaves: leaves.map((leave) => ({
+      id: leave.id,
+      employeeName: personName(
+        leave.employee.firstName,
+        leave.employee.lastName,
+      ),
+      type: leave.type,
+      status: leave.status,
+      startDate: isoFromDate(leave.startDate),
+      endDate: isoFromDate(leave.endDate),
+    })),
+    offboarding: offboarding.map((record) => {
+      const progress = requiredTaskCounts(record.tasks);
+      return {
+        id: record.id,
+        employeeName: personName(
+          record.employee.firstName,
+          record.employee.lastName,
+        ),
+        status: record.status,
+        terminationDate: isoFromDate(record.terminationDate),
+        requiredDone: progress.done,
+        requiredTotal: progress.total,
+      };
+    }),
+    onboarding: onboarding.map((employee) => {
+      const progress = requiredTaskCounts(employee.onboardingTasks);
+      return {
+        id: employee.id,
+        firstName: employee.firstName,
+        lastName: employee.lastName,
+        status: employee.status,
+        startDate: isoFromDate(employee.startDate),
+        requiredDone: progress.done,
+        requiredTotal: progress.total,
+      };
+    }),
+    activity: activity.map((entry) => ({
+      id: entry.id,
+      createdAt: entry.createdAt.toISOString(),
+      summary: entry.summary,
+      entityType: entry.entityType,
+      entityId: entry.entityId,
+    })),
+    holidays: holidays.map((holiday) => isoFromDate(holiday.date)),
+  };
+}
+
+/**
+ * Сводка обзора из PostgreSQL.
+ * Без `DATABASE_URL` возвращает пустой экран: `npm test` базу не поднимает.
+ */
 export async function getDashboard(today: string): Promise<DashboardView> {
-  return buildDashboard(emptySource(), today);
+  if (!process.env.DATABASE_URL) {
+    return buildDashboard(emptySource(), today);
+  }
+
+  return buildDashboard(await readDashboardSource(), today);
 }
