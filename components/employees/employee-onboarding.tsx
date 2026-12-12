@@ -31,6 +31,7 @@ export function EmployeeOnboarding({
     >
       <div className="flex flex-col gap-4">
         <RequiredProgress
+          id={`employee-${employee.id}-onboarding`}
           done={progress.done}
           total={progress.total}
           label={label}

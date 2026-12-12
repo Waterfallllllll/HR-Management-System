@@ -1,5 +1,15 @@
 # Прогресс
 
+## 2026-12-12 — Очередь оформления
+
+Собрана `/onboarding`. Описание «People who are not active yet». Список карточек, не таблица. Карточка: имя, должность и отдел, дата выхода, полоса «N of M required», две ближайшие незакрытые задачи. Ближайшие — с более ранним сроком, при равном сроке по порядку шаблона. `DONE` и `SKIPPED` в этот список не входят. Вся карточка ведёт на `/employees/{id}?tab=onboarding`. Сортировка: раньше дата выхода, затем фамилия и имя. Если незакрытых обязательных задач нет, бейдж «Ready to activate»; человек остаётся в очереди до подтверждения, открытая необязательная задача всё ещё видна. Просрочка — дата цветом warning и слово «Overdue». Пусто: «No open onboarding», «Every new employee is already Active», «Go to employees».
+
+Записей ещё нет: `listOnboarding` возвращает пустой список, пока нет схемы Prisma. Страница ждёт запрос через `connection()`, чтобы «сегодня» для просрочки не застывало на дате сборки. Команды задач по-прежнему на карточке сотрудника и пока ничего не записывают.
+
+Файлы: `app/(app)/onboarding/page.tsx`, `app/(app)/onboarding/loading.tsx`, `components/onboarding/onboarding-queue.tsx`, `lib/hr/onboarding.ts`, `lib/hr/onboarding.test.ts`, `components/employees/required-progress.tsx`, `components/employees/employee-onboarding.tsx`, `components/employees/employee-offboarding.tsx`. Новых переменных `.env` нет. Схема базы не менялась.
+
+`npm run lint`, `npm test` и `npm run build` прошли. Тесты покрывают состав очереди, сортировку, бейдж готовности и две ближайшие задачи. Правила дней отпуска и пересечений не менялись.
+
 ## 2026-12-12 — Карточка сотрудника
 
 Собрана `/employees/[id]`. Вкладка живёт в query `?tab=profile|onboarding|leave|offboarding`, по умолчанию профиль, лишний query уходит редиректом. Шапка: имя, должность и отдел, `StatusBadge`, кнопки по статусу. «Onboarding tasks» открывает вкладку оформления. «New request» и «Start offboarding» ведут на формы с `employeeId`. «Go to offboarding» ведёт на процедуру.

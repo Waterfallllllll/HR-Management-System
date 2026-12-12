@@ -55,6 +55,7 @@ export function EmployeeOffboarding({ employee }: { employee: EmployeeCard }) {
               </div>
             </dl>
             <RequiredProgress
+              id={`employee-${employee.id}-offboarding`}
               done={offboarding.requiredDone}
               total={offboarding.requiredTotal}
               label={requiredProgressLabel(
