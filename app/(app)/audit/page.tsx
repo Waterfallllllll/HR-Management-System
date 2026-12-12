@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { PageDescription } from "@/components/layout/page-description";
 
 export const metadata: Metadata = {
-  title: "Журнал",
+  title: "Audit log",
 };
 
 export default function AuditPage() {
-  return <PageDescription>Кто и что изменил</PageDescription>;
+  return <PageDescription>Who changed what</PageDescription>;
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Заявка",
+  title: "Request",
 };
 
 export default function LeavePage() {

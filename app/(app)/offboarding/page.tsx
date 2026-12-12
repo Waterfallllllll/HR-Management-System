@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import { PageDescription } from "@/components/layout/page-description";
 
 export const metadata: Metadata = {
-  title: "Увольнения",
+  title: "Offboarding",
 };
 
 export default function OffboardingPage() {
   return (
     <PageDescription>
-      Чек-лист увольнения. Доступы система только учитывает.
+      Offboarding checklist. The system only records access.
     </PageDescription>
   );
 }

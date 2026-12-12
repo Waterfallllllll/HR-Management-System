@@ -196,8 +196,8 @@ function Sidebar({
           side={side}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Навигация</SheetTitle>
-            <SheetDescription>Разделы панели</SheetDescription>
+            <SheetTitle>Navigation</SheetTitle>
+            <SheetDescription>Panel sections</SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>

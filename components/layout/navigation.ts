@@ -4,47 +4,47 @@ type PageTitle = {
 };
 
 const pageTitles: PageTitle[] = [
-  { title: "Обзор", test: (pathname) => pathname === "/" },
+  { title: "Overview", test: (pathname) => pathname === "/" },
   {
-    title: "Новый сотрудник",
+    title: "New employee",
     test: (pathname) => pathname === "/employees/new",
   },
   {
-    title: "Редактирование",
+    title: "Edit profile",
     test: (pathname) => /^\/employees\/[^/]+\/edit$/.test(pathname),
   },
   {
-    title: "Сотрудник",
+    title: "Employee",
     test: (pathname) => /^\/employees\/[^/]+$/.test(pathname),
   },
   {
-    title: "Сотрудники",
+    title: "Employees",
     test: (pathname) => pathname === "/employees",
   },
-  { title: "Онбординг", test: (pathname) => pathname.startsWith("/onboarding") },
-  { title: "Новая заявка", test: (pathname) => pathname === "/leaves/new" },
+  { title: "Onboarding", test: (pathname) => pathname.startsWith("/onboarding") },
+  { title: "New request", test: (pathname) => pathname === "/leaves/new" },
   {
-    title: "Календарь",
+    title: "Calendar",
     test: (pathname) => pathname.startsWith("/leaves/calendar"),
   },
   {
-    title: "Заявка",
+    title: "Request",
     test: (pathname) => /^\/leaves\/[^/]+$/.test(pathname),
   },
-  { title: "Отпуска", test: (pathname) => pathname === "/leaves" },
+  { title: "Leave", test: (pathname) => pathname === "/leaves" },
   {
-    title: "Новая процедура",
+    title: "New offboarding",
     test: (pathname) => pathname === "/offboarding/new",
   },
   {
-    title: "Увольнение",
+    title: "Offboarding",
     test: (pathname) => /^\/offboarding\/[^/]+$/.test(pathname),
   },
   {
-    title: "Увольнения",
+    title: "Offboarding",
     test: (pathname) => pathname === "/offboarding",
   },
-  { title: "Журнал", test: (pathname) => pathname.startsWith("/audit") },
+  { title: "Audit log", test: (pathname) => pathname.startsWith("/audit") },
 ];
 
 export function getPageTitle(pathname: string) {

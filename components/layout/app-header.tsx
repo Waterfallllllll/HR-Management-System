@@ -18,7 +18,7 @@ export function AppHeader() {
         variant="ghost"
         size="icon-lg"
         className="text-secondary min-[1024px]:hidden"
-        aria-label="Меню"
+        aria-label="Menu"
         aria-expanded={openMobile}
         onClick={() => setOpenMobile(true)}
       >
@@ -32,16 +32,16 @@ export function AppHeader() {
           aria-hidden
           className="flex size-7 items-center justify-center rounded-full bg-primary-container text-xs leading-4 font-medium text-primary"
         >
-          КС
+          KS
         </span>
         <span className="hidden text-sm leading-5 text-on-surface min-[640px]:inline">
-          Кира Соколова
+          Kira Sokolova
         </span>
         <Link
           href="/login"
           className="inline-flex h-9 items-center rounded-sm px-2 text-sm leading-5 text-secondary transition-colors hover:bg-neutral"
         >
-          Выйти
+          Log out
         </Link>
       </div>
     </header>

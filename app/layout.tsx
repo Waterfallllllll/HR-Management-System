@@ -13,12 +13,12 @@ export const metadata: Metadata = {
     default: "Northwind HR",
     template: "%s — Northwind HR",
   },
-  description: "Внутренняя панель HR компании Northwind Labs",
+  description: "Internal HR panel for Northwind Labs",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ru" className={`${inter.variable} ${inter.className} h-full`}>
+    <html lang="en" className={`${inter.variable} ${inter.className} h-full`}>
       <body className="min-h-svh bg-neutral text-on-surface antialiased">
         {children}
       </body>

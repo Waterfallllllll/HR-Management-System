@@ -3,11 +3,11 @@ import type { Metadata } from "next";
 import { PageDescription } from "@/components/layout/page-description";
 
 export const metadata: Metadata = {
-  title: "Отпуска",
+  title: "Leave",
 };
 
 export default function LeavesPage() {
   return (
-    <PageDescription>Заявки, которые HR создаёт и решает сам</PageDescription>
+    <PageDescription>Requests that HR creates and decides</PageDescription>
   );
 }

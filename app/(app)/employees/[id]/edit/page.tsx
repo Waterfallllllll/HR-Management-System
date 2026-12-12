@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Редактирование",
+  title: "Edit profile",
 };
 
 export default function EditEmployeePage() {

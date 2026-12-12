@@ -18,13 +18,13 @@ export default function SectionError({
   return (
     <div className="max-w-md rounded-md border border-outline bg-surface p-5 shadow-sm">
       <h2 className="text-base leading-6 font-semibold text-on-surface">
-        Не удалось загрузить раздел
+        Couldn&apos;t load this section
       </h2>
       <Button
         className="mt-4 h-9 rounded-sm bg-primary px-3 text-sm text-on-primary hover:bg-primary-hover"
         onClick={() => retry()}
       >
-        Повторить
+        Try again
       </Button>
     </div>
   );
