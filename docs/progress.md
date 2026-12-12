@@ -1,5 +1,15 @@
 # Прогресс
 
+## 2026-12-12 — Сервисы сотрудников и оформления
+
+Сервисы пишут сотрудника, задачи оформления, остаток и журнал в одной транзакции. Создание ставит `ONBOARDING`, копирует шесть задач шаблона и остаток 20 дней на год даты выхода. Обязательную задачу пропустить нельзя (`TASK_REQUIRED`). Активация только после закрытия обязательных задач и подтверждения диалога: статус `ACTIVE`, журнал, `Notification` `PENDING`, после коммита письмо `SENT` / `SKIPPED` / `FAILED`. Корректировка остатка меняет `adjustmentDays` и отвергает отрицательный итог. Чтение списка, карточки и очереди оформления идёт из PostgreSQL. Чистые хелперы отделены от Prisma, чтобы клиентские компоненты не тянули `pg`.
+
+Проверено на локальной PostgreSQL со seed: дубликат почты Хлои даёт `EMAIL_TAKEN`, Mark Evans получает 6 задач и остаток 20, skip договора — `TASK_REQUIRED`, после пяти обязательных Done и «Make active» статус Active и письмо `SKIPPED` без ключа Resend. Схема базы не менялась. Новых переменных `.env` нет.
+
+Файлы: `lib/hr/employee-service.ts`, `lib/hr/onboarding-service.ts`, `lib/hr/get-employee-card.ts`, `lib/hr/notifications.ts`, `lib/hr/calendar-date.ts`, `lib/hr/service-error.ts`, `lib/hr/onboarding-transitions.ts`, `lib/hr/status.test.ts`, `lib/actions/employees.ts`, `lib/validators/onboarding-task.ts`, правки `employees.ts`, `onboarding.ts`, `audit.ts`, форм и диалогов сотрудника.
+
+`npm run lint`, `npm test` и `npm run build` прошли. Тесты: 133. Правила дней отпуска и пересечений не менялись.
+
 ## 2026-12-12 — Сессия, вход и выход
 
 `proxy.ts` пускает запрос только с подписанной cookie `hr_session`. Без неё страница уходит на `/login`, а `GET /api/*` отвечает 401 и `UNAUTHORIZED`. Публичный путь один: `/login`. Статика Next и файлы из `public` в matcher не входят. Срок `exp` и строка пользователя в базе здесь не проверяются: это делает `getCurrentUser` на действии и на странице входа.

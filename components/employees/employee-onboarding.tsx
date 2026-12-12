@@ -38,7 +38,7 @@ export function EmployeeOnboarding({
         />
         {finish.kind === "ready" ? (
           <div className="rounded-sm bg-primary-container p-4 text-primary">
-            <FinishOnboardingDialog />
+            <FinishOnboardingDialog employeeId={employee.id} />
           </div>
         ) : null}
         {finish.kind === "blocked" ? (

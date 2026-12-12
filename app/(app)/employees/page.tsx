@@ -11,8 +11,8 @@ import { EmptyState } from "@/components/shared/empty-state";
 import {
   EMPLOYEE_PAGE_SIZE,
   employeeListHref,
-  listEmployees,
 } from "@/lib/hr/employees";
+import { listEmployees } from "@/lib/hr/employee-service";
 import { parseEmployeeListQuery } from "@/lib/validators/employee-list";
 
 export const metadata: Metadata = {

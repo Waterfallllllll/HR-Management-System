@@ -6,9 +6,8 @@ import { todayIso } from "@/lib/hr/dates";
 import {
   canChangeStartDate,
   employeeEditDestination,
-  getEmployee,
-  listDepartments,
 } from "@/lib/hr/employees";
+import { getEmployee, listDepartments } from "@/lib/hr/employee-service";
 
 export const metadata: Metadata = {
   title: "Edit profile",
@@ -35,6 +34,7 @@ export default async function EditEmployeePage({
   return (
     <EmployeeForm
       mode="edit"
+      employeeId={employee.id}
       today={todayIso()}
       departments={departments}
       cancelHref={`/employees/${employee.id}`}

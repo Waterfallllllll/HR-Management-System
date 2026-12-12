@@ -27,6 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { createEmployee, updateEmployee } from "@/lib/actions/employees";
 import {
   isoToLocalDate,
   localDateToIso,
@@ -51,6 +52,7 @@ const errorClassName = "text-xs leading-4 font-medium text-error";
 
 export function EmployeeForm({
   mode,
+  employeeId,
   today,
   departments,
   cancelHref,
@@ -58,12 +60,14 @@ export function EmployeeForm({
   defaultValues,
 }: {
   mode: "create" | "edit";
+  employeeId?: string;
   today: string;
   departments: DepartmentOption[];
   cancelHref: string;
   startDateEditable: boolean;
   defaultValues: EmployeeFormInput;
 }) {
+  const [formError, setFormError] = useState<string | null>(null);
   const departmentKey = departments.map((department) => department.id).join("\0");
   const schema = useMemo(
     () =>
@@ -79,6 +83,7 @@ export function EmployeeForm({
     register,
     control,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<EmployeeFormInput>({
     resolver: zodResolver(schema),
@@ -98,10 +103,43 @@ export function EmployeeForm({
       method="post"
       aria-label={mode === "create" ? "New employee" : "Edit profile"}
       className="flex w-full max-w-[720px] flex-col gap-4 rounded-md border border-outline bg-surface p-5"
-      onSubmit={handleSubmit(() => {
-        // Карточка, задачи оформления и журнал появятся вместе с сервисом сотрудников.
+      onSubmit={handleSubmit(async (values) => {
+        setFormError(null);
+        const result =
+          mode === "create"
+            ? await createEmployee(values)
+            : await updateEmployee({ ...values, id: employeeId });
+
+        if (result.ok) {
+          return;
+        }
+
+        const fieldErrors = result.error.fieldErrors;
+        if (fieldErrors) {
+          for (const [field, messages] of Object.entries(fieldErrors)) {
+            const message = messages[0];
+            if (!message) {
+              continue;
+            }
+            setError(field as keyof EmployeeFormInput, { message });
+          }
+        }
+
+        if (result.error.code === "EMAIL_TAKEN") {
+          setError("email", { message: result.error.message });
+          return;
+        }
+
+        if (!fieldErrors) {
+          setFormError(result.error.message);
+        }
       })}
     >
+      {formError ? (
+        <p className={errorClassName} role="alert">
+          {formError}
+        </p>
+      ) : null}
       <div className="grid grid-cols-1 gap-4 min-[1024px]:grid-cols-2">
         <TextField
           id="first-name"

@@ -411,9 +411,3 @@ export function tasksInOrder(
 ): OnboardingTaskView[] {
   return [...tasks].sort((left, right) => left.sortOrder - right.sortOrder);
 }
-
-/** Пока нет схемы Prisma, карточки сотрудника нет. */
-export async function getEmployeeCard(id: string): Promise<EmployeeCard | null> {
-  void id;
-  return null;
-}

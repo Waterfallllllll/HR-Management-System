@@ -137,10 +137,8 @@ export function buildOnboardingQueue(
     });
 }
 
-/** Пока нет схемы Prisma, открытых оформлений в базе нет. */
-export async function listOnboarding(
-  today: string,
-): Promise<OnboardingQueueCard[]> {
-  const people: OnboardingQueuePerson[] = [];
-  return buildOnboardingQueue(people, today);
-}
+export type OnboardingTaskResult = {
+  id: string;
+  status: TaskStatus;
+  employeeId: string;
+};

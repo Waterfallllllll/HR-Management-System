@@ -4,10 +4,10 @@ import { notFound, redirect } from "next/navigation";
 import { EmployeeCard } from "@/components/employees/employee-card";
 import { todayIso } from "@/lib/hr/dates";
 import {
-  getEmployeeCard,
   parseEmployeeCardQuery,
   type EmployeeCardSearchParams,
 } from "@/lib/hr/employee-card";
+import { getEmployeeCard } from "@/lib/hr/get-employee-card";
 
 export const metadata: Metadata = {
   title: "Employee",

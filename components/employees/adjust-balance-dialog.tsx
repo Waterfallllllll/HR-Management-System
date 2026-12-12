@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 
@@ -17,6 +18,7 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { adjustLeaveBalance } from "@/lib/actions/employees";
 import type { LeaveBalanceYear } from "@/lib/hr/employee-card";
 import {
   createBalanceAdjustmentSchema,
@@ -38,14 +40,19 @@ const dialogClassName =
   "w-full max-w-[min(32rem,calc(100%-2rem))]! gap-4 rounded-md border border-outline bg-surface p-5 text-on-surface shadow-none ring-0 duration-150 overscroll-contain sm:max-w-[32rem]!";
 
 export function AdjustBalanceDialog({
+  employeeId,
   today,
   balances,
 }: {
+  employeeId: string;
   today: string;
   balances: LeaveBalanceYear[];
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [pending, setPending] = useState<BalanceAdjustmentInput | null>(null);
   const savedRef = useRef(false);
   const schema = useMemo(
     () => createBalanceAdjustmentSchema(balances),
@@ -61,6 +68,7 @@ export function AdjustBalanceDialog({
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors },
   } = useForm<BalanceAdjustmentInput>({
     resolver: zodResolver(schema),
@@ -72,6 +80,8 @@ export function AdjustBalanceDialog({
   function closeForm() {
     setConfirmOpen(false);
     setOpen(false);
+    setFormError(null);
+    setPending(null);
     reset({ year: defaultYear, days: "", comment: "" });
   }
 
@@ -110,10 +120,17 @@ export function AdjustBalanceDialog({
             method="post"
             aria-label="Adjust balance"
             className="flex flex-col gap-4"
-            onSubmit={handleSubmit(() => {
+            onSubmit={handleSubmit((values) => {
+              setFormError(null);
+              setPending(values);
               setConfirmOpen(true);
             })}
           >
+            {formError ? (
+              <p className={errorClassName} role="alert">
+                {formError}
+              </p>
+            ) : null}
             <YearField
               balances={balances}
               error={errors.year?.message}
@@ -162,8 +179,42 @@ export function AdjustBalanceDialog({
           }
         }}
         onConfirm={() => {
-          savedRef.current = true;
-          // adjustLeaveBalance появится вместе с сервисом сотрудников.
+          if (!pending) {
+            return;
+          }
+
+          const values = pending;
+          void (async () => {
+            setFormError(null);
+            const result = await adjustLeaveBalance({
+              employeeId,
+              year: values.year,
+              days: values.days,
+              comment: values.comment,
+            });
+
+            if (!result.ok) {
+              const fieldErrors = result.error.fieldErrors;
+              if (fieldErrors) {
+                for (const [field, messages] of Object.entries(fieldErrors)) {
+                  const message = messages[0];
+                  if (!message) {
+                    continue;
+                  }
+                  setError(field as keyof BalanceAdjustmentInput, { message });
+                }
+              } else {
+                setFormError(result.error.message);
+              }
+              setConfirmOpen(false);
+              return;
+            }
+
+            savedRef.current = true;
+            setConfirmOpen(false);
+            closeForm();
+            router.refresh();
+          })();
         }}
       />
     </>

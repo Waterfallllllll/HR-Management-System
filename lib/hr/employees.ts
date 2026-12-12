@@ -96,17 +96,6 @@ export type EmployeeEditDestination =
   | { kind: "not-found" }
   | { kind: "redirect"; href: string };
 
-/** Пока нет схемы Prisma, отделов в базе нет. */
-export async function listDepartments(): Promise<DepartmentOption[]> {
-  return [];
-}
-
-/** Пока нет схемы Prisma, карточки сотрудника нет. */
-export async function getEmployee(id: string): Promise<EmployeeProfile | null> {
-  void id;
-  return null;
-}
-
 export function employeeEditDestination(
   employee: Pick<EmployeeProfile, "id" | "status"> | null,
 ): EmployeeEditDestination {
@@ -125,15 +114,10 @@ export function canChangeStartDate(status: EmployeeStatus): boolean {
   return status === "ONBOARDING";
 }
 
-/** Пока нет схемы Prisma, в базе нет сотрудников и отделов. */
-export async function listEmployees(
-  query: EmployeeListQuery,
-): Promise<EmployeeListResult> {
-  return {
-    items: [],
-    departments: await listDepartments(),
-    page: query.page,
-    pageSize: EMPLOYEE_PAGE_SIZE,
-    total: 0,
-  };
-}
+export type LeaveBalanceSnapshot = {
+  year: number;
+  entitledDays: number;
+  adjustmentDays: number;
+  usedDays: number;
+  availableDays: number;
+};

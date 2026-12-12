@@ -140,6 +140,7 @@ export function OffboardingCard({
                 task={task}
                 today={today}
                 commandsVisible={commandsVisible}
+                process="offboarding"
               />
             ))}
           </ul>

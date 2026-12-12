@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { formatDecisionTime } from "@/lib/hr/leave-request";
 
 export const AUDIT_PAGE_SIZE = 20;
@@ -201,7 +202,33 @@ export function buildAuditList(
   };
 }
 
-/** Пока нет схемы Prisma, записей журнала нет. */
+export type WriteAuditLogInput = {
+  actorId: string;
+  action: AuditAction;
+  entityType: string;
+  entityId: string;
+  summary: string;
+  metadata?: Prisma.InputJsonValue;
+};
+
+/** Журнал пишется в той же транзакции, что и изменение. */
+export async function writeAuditLog(
+  tx: Prisma.TransactionClient,
+  input: WriteAuditLogInput,
+): Promise<void> {
+  await tx.auditLog.create({
+    data: {
+      actorId: input.actorId,
+      action: input.action,
+      entityType: input.entityType,
+      entityId: input.entityId,
+      summary: input.summary,
+      ...(input.metadata === undefined ? {} : { metadata: input.metadata }),
+    },
+  });
+}
+
+/** Пока нет сервиса чтения журнала из базы — пустой список. */
 export async function listAudit(
   query: AuditListQuery,
 ): Promise<AuditListResult> {

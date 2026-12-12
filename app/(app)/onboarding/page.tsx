@@ -6,7 +6,7 @@ import { PageDescription } from "@/components/layout/page-description";
 import { OnboardingQueue } from "@/components/onboarding/onboarding-queue";
 import { EmptyState } from "@/components/shared/empty-state";
 import { todayIso } from "@/lib/hr/dates";
-import { listOnboarding } from "@/lib/hr/onboarding";
+import { listOnboarding } from "@/lib/hr/onboarding-service";
 
 export const metadata: Metadata = {
   title: "Onboarding",

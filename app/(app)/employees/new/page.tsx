@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { EmployeeForm } from "@/components/employees/employee-form";
 import { PageDescription } from "@/components/layout/page-description";
-import { listDepartments } from "@/lib/hr/employees";
+import { listDepartments } from "@/lib/hr/employee-service";
 import { todayIso } from "@/lib/hr/dates";
 import { emptyEmployeeForm } from "@/lib/validators/employee";
 

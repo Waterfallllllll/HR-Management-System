@@ -49,7 +49,11 @@ export function EmployeeProfile({
               Annual leave
             </h3>
             {canAdjustBalance(employee.status) ? (
-              <AdjustBalanceDialog today={today} balances={employee.balances} />
+              <AdjustBalanceDialog
+                employeeId={employee.id}
+                today={today}
+                balances={employee.balances}
+              />
             ) : null}
           </div>
           <ul className="grid grid-cols-1 gap-4 min-[1024px]:grid-cols-2">
