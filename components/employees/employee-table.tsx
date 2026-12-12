@@ -11,7 +11,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatUsd } from "@/lib/format/usd";
-import type { EmployeeListItem, EmployeeListQuery } from "@/lib/hr/employees";
+import {
+  employeeListHref,
+  type EmployeeListItem,
+  type EmployeeListQuery,
+} from "@/lib/hr/employees";
 
 export function EmployeeTable({
   items,
@@ -93,7 +97,12 @@ export function EmployeeTable({
           ))}
         </TableBody>
       </Table>
-      <Pagination page={page} pageSize={pageSize} total={total} query={query} />
+      <Pagination
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        hrefForPage={(nextPage) => employeeListHref({ ...query, page: nextPage })}
+      />
     </div>
   );
 }

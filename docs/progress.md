@@ -1,5 +1,17 @@
 # Прогресс
 
+## 2026-12-12 — Список отпусков и новая заявка
+
+Собраны `/leaves` и `/leaves/new`. Описание «Requests that HR creates and decides», кнопка «New request». Фильтры: сотрудник, тип, статус, From, To. Поиск уходит на сервер и пишет в query только непустые значения. Неизвестный тип, статус или дата из адреса убираются. Таблица: Employee, Type, Dates, Days, Status, Created. «Days» — сохранённый снимок. Строка ведёт на `/leaves/{id}`. 10 строк, новые сверху. Пустая база: «No requests yet», «Create a request on behalf of an employee», «New request». Если фильтр ничего не нашёл, то же название, пояснение «Change the query or reset the filters» и кнопка «Reset filters».
+
+Форма 720px: Employee только среди Active, Type, Start, End, Comment. Чужой `employeeId` в адресе не выбирается. Комментарий необязателен и подписан «Optional»; для Other подпись остаётся «Comment», поле обязательно, от 3 до 500 символов. Когда обе даты выбраны, рядом стоит «Working days: 7» или «Calendar days: 10» и слово «Estimate». Считает та же `countLeaveDays`, что позже запишет сервер. Эталон 2026-12-21 … 2026-12-30, ежегодный, с корпоративными днями 25 и 26 декабря — 7 дней. Верно заполненная форма пока ничего не сохраняет: активных сотрудников в базе нет.
+
+Заявок ещё нет: `listLeaves` и `listActiveEmployees` возвращают пустые списки, пока нет схемы Prisma. Три корпоративных дня для подсчёта берутся из политики, пока нет таблицы Holiday. Новых переменных `.env` нет. Схема базы не менялась.
+
+Файлы: `app/(app)/leaves/page.tsx`, `app/(app)/leaves/loading.tsx`, `app/(app)/leaves/new/page.tsx`, `app/(app)/leaves/new/loading.tsx`, `components/leaves/leave-filters.tsx`, `components/leaves/leave-table.tsx`, `components/leaves/leave-form.tsx`, `components/leaves/date-field.tsx`, `components/shared/pagination.tsx`, `lib/hr/policy.ts`, `lib/hr/leave-days.ts`, `lib/hr/leaves.ts`, `lib/hr/dates.ts`, `lib/validators/leave.ts`, `lib/validators/leave-list.ts`.
+
+`npm run lint`, `npm test` и `npm run build` прошли. Тесты покрывают шесть кейсов дней из раздела 16 ТЗ, подпись Estimate, query списка и порядок проверок формы. Пересечения заявок не менялись.
+
 ## 2026-12-12 — Очередь оформления
 
 Собрана `/onboarding`. Описание «People who are not active yet». Список карточек, не таблица. Карточка: имя, должность и отдел, дата выхода, полоса «N of M required», две ближайшие незакрытые задачи. Ближайшие — с более ранним сроком, при равном сроке по порядку шаблона. `DONE` и `SKIPPED` в этот список не входят. Вся карточка ведёт на `/employees/{id}?tab=onboarding`. Сортировка: раньше дата выхода, затем фамилия и имя. Если незакрытых обязательных задач нет, бейдж «Ready to activate»; человек остаётся в очереди до подтверждения, открытая необязательная задача всё ещё видна. Просрочка — дата цветом warning и слово «Overdue». Пусто: «No open onboarding», «Every new employee is already Active», «Go to employees».

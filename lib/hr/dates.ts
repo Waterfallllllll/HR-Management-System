@@ -62,3 +62,48 @@ export function localDateToIso(date: Date): string {
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
+
+/** 0 — воскресенье, 6 — суббота. День считается в UTC, без локального сдвига. */
+export function utcWeekday(iso: string): number {
+  if (!isIsoDate(iso)) {
+    throw new Error("Expected an ISO date.");
+  }
+
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+
+/** Сдвиг на целое число календарных дней. Месяц и год переходят сами. */
+export function addIsoDays(iso: string, days: number): string {
+  if (!isIsoDate(iso) || !Number.isInteger(days)) {
+    throw new Error("Expected an ISO date.");
+  }
+
+  const [year, month, day] = iso.split("-").map(Number);
+  const utc = new Date(Date.UTC(year, month - 1, day + days));
+  const nextYear = String(utc.getUTCFullYear()).padStart(4, "0");
+  const nextMonth = String(utc.getUTCMonth() + 1).padStart(2, "0");
+  const nextDay = String(utc.getUTCDate()).padStart(2, "0");
+  return `${nextYear}-${nextMonth}-${nextDay}`;
+}
+
+/** Каждая дата от `start` до `end` включительно. Пустой диапазон — пустой список. */
+export function eachIsoDate(start: string, end: string): string[] {
+  if (!isIsoDate(start) || !isIsoDate(end) || start > end) {
+    return [];
+  }
+
+  const dates: string[] = [];
+  let cursor = start;
+
+  while (cursor <= end) {
+    dates.push(cursor);
+    const next = addIsoDays(cursor, 1);
+    if (next <= cursor) {
+      break;
+    }
+    cursor = next;
+  }
+
+  return dates;
+}

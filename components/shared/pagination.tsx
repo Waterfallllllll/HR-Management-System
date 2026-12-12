@@ -2,29 +2,21 @@ import Link from "next/link";
 import { cn } from "cn";
 
 import { secondaryActionClassName } from "@/components/shared/action-links";
-import {
-  employeeListHref,
-  formatPageRange,
-  type EmployeeListQuery,
-} from "@/lib/hr/employees";
+import { formatPageRange } from "@/lib/hr/employees";
 
 export function Pagination({
   page,
   pageSize,
   total,
-  query,
+  hrefForPage,
 }: {
   page: number;
   pageSize: number;
   total: number;
-  query: Omit<EmployeeListQuery, "page">;
+  hrefForPage: (page: number) => string;
 }) {
-  const backHref =
-    page > 1 ? employeeListHref({ ...query, page: page - 1 }) : null;
-  const nextHref =
-    page * pageSize < total
-      ? employeeListHref({ ...query, page: page + 1 })
-      : null;
+  const backHref = page > 1 ? hrefForPage(page - 1) : null;
+  const nextHref = page * pageSize < total ? hrefForPage(page + 1) : null;
 
   return (
     <nav
