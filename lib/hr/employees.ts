@@ -78,13 +78,60 @@ export function employeeListHref(query: Partial<EmployeeListQuery>): string {
   return search === "" ? "/employees" : `/employees?${search}`;
 }
 
+export type EmployeeProfile = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  jobTitle: string;
+  departmentId: string;
+  salary: string;
+  startDate: string;
+  status: EmployeeStatus;
+};
+
+export type EmployeeEditDestination =
+  | { kind: "form" }
+  | { kind: "not-found" }
+  | { kind: "redirect"; href: string };
+
+/** Пока нет схемы Prisma, отделов в базе нет. */
+export async function listDepartments(): Promise<DepartmentOption[]> {
+  return [];
+}
+
+/** Пока нет схемы Prisma, карточки сотрудника нет. */
+export async function getEmployee(id: string): Promise<EmployeeProfile | null> {
+  void id;
+  return null;
+}
+
+export function employeeEditDestination(
+  employee: Pick<EmployeeProfile, "id" | "status"> | null,
+): EmployeeEditDestination {
+  if (!employee) {
+    return { kind: "not-found" };
+  }
+
+  if (employee.status === "OFFBOARDING" || employee.status === "TERMINATED") {
+    return { kind: "redirect", href: `/employees/${employee.id}` };
+  }
+
+  return { kind: "form" };
+}
+
+export function canChangeStartDate(status: EmployeeStatus): boolean {
+  return status === "ONBOARDING";
+}
+
 /** Пока нет схемы Prisma, в базе нет сотрудников и отделов. */
 export async function listEmployees(
   query: EmployeeListQuery,
 ): Promise<EmployeeListResult> {
   return {
     items: [],
-    departments: [],
+    departments: await listDepartments(),
     page: query.page,
     pageSize: EMPLOYEE_PAGE_SIZE,
     total: 0,
