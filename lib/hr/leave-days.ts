@@ -14,27 +14,37 @@ function countsCalendarDays(type: LeaveType): boolean {
 }
 
 /**
- * Дни заявки от `start` до `end` включительно.
- * Больничный считает каждый календарный день.
+ * Даты заявки, которые входят в подсчёт.
+ * Больничный берёт каждый календарный день.
  * Остальные типы пропускают выходные и корпоративные нерабочие дни.
  * День, который и выходной, и праздник, выпадает один раз.
  */
+export function countedLeaveDates(
+  start: string,
+  end: string,
+  type: LeaveType,
+  holidays: readonly string[],
+): string[] {
+  const dates = eachIsoDate(start, end);
+
+  if (countsCalendarDays(type)) {
+    return dates;
+  }
+
+  const holidaySet = new Set(holidays);
+  return dates.filter(
+    (date) => !WEEKEND_DAYS.has(utcWeekday(date)) && !holidaySet.has(date),
+  );
+}
+
+/** Число дней заявки от `start` до `end` включительно. */
 export function countLeaveDays(
   start: string,
   end: string,
   type: LeaveType,
   holidays: readonly string[],
 ): number {
-  const dates = eachIsoDate(start, end);
-
-  if (countsCalendarDays(type)) {
-    return dates.length;
-  }
-
-  const holidaySet = new Set(holidays);
-  return dates.filter(
-    (date) => !WEEKEND_DAYS.has(utcWeekday(date)) && !holidaySet.has(date),
-  ).length;
+  return countedLeaveDates(start, end, type, holidays).length;
 }
 
 export function leaveEstimateLabel(type: LeaveType, days: number): string {

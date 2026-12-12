@@ -1,5 +1,19 @@
 # Прогресс
 
+## 2026-12-12 — Обзор
+
+Собран экран `/`. Описание «Company status for today». Четыре карточки: «All employees» ведёт на `/employees`, «Active» на `/employees?status=ACTIVE`, «New» на `/onboarding` (это статус `ONBOARDING`, не «создан за 30 дней»), «Awaiting decision» на `/leaves?status=PENDING`. Число — ссылка вместе с подписью.
+
+Ниже две колонки: «Upcoming leave» шире, «Open processes» уже. Ближайшие отпуска — до пяти одобренных заявок, дата начала от сегодня до сегодня+30. Строка: имя, тип, диапазон `YYYY-MM-DD`. Пусто: «No approved leave in the next month». Открытые процессы: сначала увольнения `IN_PROGRESS` по дате увольнения, затем оформление по дате выхода и фамилии. У строки имя-ссылка и полоса «N of M required». Не больше шести строк. Если строк больше, ссылка «All processes»: на `/offboarding`, когда среди скрытых есть увольнение, иначе на `/onboarding`. Пустая карточка процессов: «No open processes».
+
+Два графика Recharts высотой 260px. «Active by department» считает только `ACTIVE`, цвет `primary`. Уволенный и человек в оформлении в столбцы не входят. «Approved leave days by month» раскладывает дни одобренных заявок по месяцам дат, которые вошли в подсчёт, за год сегодняшней даты. Месяц без дней — столбец 0. Если посчитанных дней нет, подпись «Not enough data», без выдуманных чисел. «Recent activity» — восемь последних строк журнала, время как `Dec 12, 2:30 PM`. Пусто: «No activity yet».
+
+Записей ещё нет: `getDashboard` возвращает нули и пустые списки, пока нет схемы Prisma. Страница ждёт запрос через `connection()`, чтобы «сегодня» не застыло на дате сборки. Новых переменных `.env` нет. Схема базы не менялась. Компонент `chart` поставлен CLI shadcn. Версию `recharts` CLI хотел понизить до 3.8.0, оставлена уже установленная 3.11.3.
+
+Файлы: `app/(app)/page.tsx`, `app/(app)/loading.tsx`, `components/dashboard/overview.tsx`, `components/dashboard/bar-chart.tsx`, `components/ui/chart.tsx`, `lib/hr/dashboard.ts`, `lib/hr/dashboard.test.ts`, `lib/hr/leave-days.ts`.
+
+`npm run lint`, `npm test` и `npm run build` прошли. Тесты покрывают четыре числа и ссылки, окно ближайших отпусков, порядок и предел процессов, график отделов без уволенного, раскладку дней по месяцам и восемь строк журнала. Подсчёт `countLeaveDays` не менялся: даты подсчёта вынесены в `countedLeaveDates`, эталон 7 дней на месте.
+
 ## 2026-12-12 — Увольнения: список, форма и карточка
 
 Собраны `/offboarding`, `/offboarding/new` и `/offboarding/{id}`. Описание «Offboarding checklist. The system only records access.», кнопка «New offboarding». Фильтр статуса. Таблица: Employee, Last day, Reason, Progress, Status. Причины: Resignation, Mutual agreement, Contract end, Other. Статусы процедуры: In progress, Completed, Cancelled. 10 строк. Пустая база: «No offboarding cases», «A case creates a checklist and does not change access by itself», «New offboarding». Фильтр без строк — «Reset filters».
