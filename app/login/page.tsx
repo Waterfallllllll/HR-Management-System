@@ -1,13 +1,25 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { LoginForm } from "@/components/auth/login-form";
 import { Card } from "@/components/ui/card";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { safeNextPath } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Sign in",
 };
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const user = await getCurrentUser();
+  if (user) {
+    redirect("/");
+  }
+
+  const params = await searchParams;
+  const nextParam = "next" in params ? params.next : undefined;
+  const nextValue = Array.isArray(nextParam) ? nextParam[0] : nextParam;
+
   return (
     <main className="flex min-h-svh items-center justify-center bg-neutral px-4 py-6">
       <Card className="w-full max-w-[400px] gap-4 rounded-md border border-outline bg-surface px-5 shadow-sm ring-0 [--card-spacing:1.25rem]">
@@ -28,7 +40,7 @@ export default function LoginPage() {
         >
           Sign in for HR
         </h1>
-        <LoginForm />
+        <LoginForm nextPath={safeNextPath(nextValue)} />
       </Card>
     </main>
   );

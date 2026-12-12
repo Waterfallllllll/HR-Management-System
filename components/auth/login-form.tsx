@@ -2,10 +2,11 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { login } from "@/lib/actions/auth";
 import {
   Field,
   FieldError,
@@ -18,11 +19,14 @@ import { loginSchema, type LoginValues } from "@/lib/validators/login";
 const controlClassName =
   "h-9 rounded-sm border-outline bg-surface px-3 text-sm leading-5 text-on-surface placeholder:text-placeholder focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary";
 
-export function LoginForm() {
+export function LoginForm({ nextPath }: { nextPath: string }) {
   const [credentialsError, setCredentialsError] = useState<string | null>(null);
+  const alertRef = useRef<HTMLParagraphElement>(null);
   const {
     register,
     handleSubmit,
+    setError,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -37,16 +41,57 @@ export function LoginForm() {
   const emailError = errors.email?.message;
   const passwordError = errors.password?.message;
 
+  useEffect(() => {
+    if (!credentialsError) {
+      return;
+    }
+
+    alertRef.current?.focus();
+  }, [credentialsError]);
+
   return (
     <form
       noValidate
       method="post"
       className="flex flex-col gap-4"
       aria-labelledby="sign-in-title"
-      onSubmit={handleSubmit(() => {
-        // Сообщение «Incorrect email or password.» появится здесь, когда действие входа начнёт проверять сессию.
-        setCredentialsError(null);
-      })}
+      onSubmit={handleSubmit(
+        async (values) => {
+          setCredentialsError(null);
+          const result = await login({ ...values, next: nextPath });
+          if (result.ok) {
+            return;
+          }
+
+          const emailMessage = result.error.fieldErrors?.email?.[0];
+          const passwordMessage = result.error.fieldErrors?.password?.[0];
+          if (emailMessage) {
+            setError("email", { message: emailMessage });
+          }
+          if (passwordMessage) {
+            setError("password", { message: passwordMessage });
+          }
+          if (emailMessage) {
+            setFocus("email");
+            return;
+          }
+          if (passwordMessage) {
+            setFocus("password");
+            return;
+          }
+
+          setCredentialsError(result.error.message);
+        },
+        (invalid) => {
+          if (invalid.email) {
+            setFocus("email");
+            return;
+          }
+          if (invalid.password) {
+            setFocus("password");
+          }
+        },
+      )}
     >
       <FieldGroup className="gap-4">
         <Field className="gap-1">
@@ -63,6 +108,7 @@ export function LoginForm() {
             autoComplete="username"
             spellCheck={false}
             autoCapitalize="none"
+            autoCorrect="off"
             enterKeyHint="next"
             required
             aria-invalid={emailError ? true : undefined}
@@ -106,8 +152,10 @@ export function LoginForm() {
       </FieldGroup>
       {credentialsError ? (
         <p
+          ref={alertRef}
+          tabIndex={-1}
           role="alert"
-          className="rounded-sm bg-error-container px-3 py-2 text-sm leading-5 text-on-error-container"
+          className="rounded-sm bg-error-container px-3 py-2 text-sm leading-5 text-on-error-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary"
         >
           {credentialsError}
         </p>

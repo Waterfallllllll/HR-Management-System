@@ -10,3 +10,36 @@ export const loginSchema = z.object({
 });
 
 export type LoginValues = z.infer<typeof loginSchema>;
+
+export function parseLogin(
+  input: unknown,
+):
+  | { ok: true; data: LoginValues }
+  | { ok: false; fieldErrors: Record<string, string[]> } {
+  const parsed = loginSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) };
+  }
+
+  return { ok: true, data: parsed.data };
+}
+
+function fieldErrorsFrom(error: z.ZodError): Record<string, string[]> {
+  const fieldErrors: Record<string, string[]> = {};
+
+  for (const issue of error.issues) {
+    const field = issue.path[0];
+    if (typeof field !== "string") {
+      continue;
+    }
+
+    const messages = fieldErrors[field] ?? [];
+    if (!messages.includes(issue.message)) {
+      messages.push(issue.message);
+    }
+    fieldErrors[field] = messages;
+  }
+
+  return fieldErrors;
+}

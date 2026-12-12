@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 
+import { logout } from "@/lib/actions/auth";
 import { getPageTitle } from "@/components/layout/navigation";
 import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/components/ui/sidebar";
@@ -37,12 +37,14 @@ export function AppHeader() {
         <span className="hidden text-sm leading-5 text-on-surface min-[640px]:inline">
           Kira Sokolova
         </span>
-        <Link
-          href="/login"
-          className="inline-flex h-9 items-center rounded-sm px-2 text-sm leading-5 text-secondary transition-colors hover:bg-neutral"
-        >
-          Log out
-        </Link>
+        <form action={logout}>
+          <button
+            type="submit"
+            className="inline-flex h-9 cursor-pointer items-center rounded-sm border-0 bg-transparent px-2 text-sm leading-5 text-secondary transition-colors hover:bg-neutral focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary"
+          >
+            Log out
+          </button>
+        </form>
       </div>
     </header>
   );

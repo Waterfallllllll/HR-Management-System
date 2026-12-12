@@ -1,4 +1,4 @@
-import { randomBytes, scrypt as scryptCallback } from "node:crypto";
+import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 
 const SCRYPT_N = 16384;
 const SCRYPT_R = 8;
@@ -42,4 +42,30 @@ export async function hashPassword(password: string): Promise<string> {
   }
 
   return `scrypt$${SCRYPT_N}$${SCRYPT_R}$${SCRYPT_P}$${salt.toString("hex")}$${derived.toString("hex")}`;
+}
+
+const STORED_HASH =
+  /^scrypt\$16384\$8\$1\$([0-9a-f]{32})\$([0-9a-f]{128})$/;
+
+/**
+ * Сравнение через `timingSafeEqual`. Неверный формат строки — отказ,
+ * но scrypt всё равно считается, чтобы ветка не отличалась по времени.
+ */
+export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  const match = STORED_HASH.exec(stored);
+  const salt = match ? Buffer.from(match[1], "hex") : Buffer.alloc(SALT_LENGTH);
+  const expected = match ? Buffer.from(match[2], "hex") : Buffer.alloc(KEY_LENGTH);
+
+  let derived: Buffer;
+  try {
+    derived = await scrypt(password, salt, KEY_LENGTH);
+  } catch {
+    return false;
+  }
+
+  if (!match || derived.length !== expected.length) {
+    return false;
+  }
+
+  return timingSafeEqual(derived, expected);
 }

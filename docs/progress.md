@@ -1,5 +1,17 @@
 # Прогресс
 
+## 2026-12-12 — Сессия, вход и выход
+
+`proxy.ts` пускает запрос только с подписанной cookie `hr_session`. Без неё страница уходит на `/login`, а `GET /api/*` отвечает 401 и `UNAUTHORIZED`. Публичный путь один: `/login`. Статика Next и файлы из `public` в matcher не входят. Срок `exp` и строка пользователя в базе здесь не проверяются: это делает `getCurrentUser` на действии и на странице входа.
+
+Вход сверяет пароль с хешем `scrypt` через `timingSafeEqual`. Неверная пара почты и пароля даёт одну ошибку «Incorrect email or password.» Cookie: HttpOnly, SameSite=Lax, Path=/, 7 дней, Secure при `NODE_ENV=production`. Значение — `<payload>.<signature>`, payload — base64url JSON `{ userId, exp }`, подпись — HMAC-SHA256 ключом `SESSION_SECRET` (не короче 32 символов). После входа открывается путь из query `next`, если он начинается с `/` и не содержит `//`, иначе обзор. Живая сессия на `/login` возвращает на `/`. «Log out» снимает cookie и открывает вход.
+
+Проверено в браузере на `next start`: `/employees` без cookie уходит на вход, неверный пароль не пускает, верный открывает сотрудников, повторный `/login` возвращает на обзор, выход снова закрывает `/employees`. `GET /api/employees` без cookie — 401. `/file.svg` и `/favicon.ico` отдаются без редиректа. Клиент Prisma создаётся на первом запросе, чтобы сборка входа не требовала базу до запроса. Новых переменных нет: локальный `.env` заполнен и не коммитится. Схема базы не менялась.
+
+Файлы: `proxy.ts`, `lib/auth/password.ts`, `lib/auth/password.test.ts`, `lib/auth/session.ts`, `lib/auth/session.test.ts`, `lib/auth/session-cookie.ts`, `lib/auth/authenticate.ts`, `lib/auth/current-user.ts`, `lib/actions/auth.ts`, `lib/actions/result.ts`, `lib/hr/errors.ts`, `lib/validators/login.ts`, `lib/db/prisma.ts`, `app/login/page.tsx`, `components/auth/login-form.tsx`, `components/layout/app-header.tsx`.
+
+`npm run lint`, `npm test` и `npm run build` прошли. Тесты: 125. Правила дней отпуска и пересечений не менялись.
+
 ## 2026-12-12 — Демо-данные
 
 Seed `prisma/seed.ts` поднимает набор раздела 15. Повторный запуск сначала удаляет строки в порядке зависимостей и создаёт набор заново. Исторические заявки, задачи, журнал и письма вставляются готовыми строками, сервисы не вызываются. Письма исторических событий записаны как `SENT` и в Resend не отправляются.
