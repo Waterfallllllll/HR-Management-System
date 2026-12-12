@@ -1,5 +1,19 @@
 # Прогресс
 
+## 2026-12-12 — Карточка заявки
+
+Собрана `/leaves/{id}`. Имя сотрудника ведёт на его карточку. Рядом бейдж статуса и кнопки. Сводка: тип, даты, снимок дней («Working days: 7» или «Calendar days: 10»), комментарий, кто и когда решил. Время решения в виде «Dec 12, 2:30 PM». Блок «How the days were counted»: у ежегодного, неоплачиваемого и Other выходные и корпоративные дни не считаются; у больничного считается каждый календарный день.
+
+У `PENDING` кнопки «Approve» и «Reject». Одобрение спрашивает «Approve this request?». Для ежегодного отпуска дни списываются с остатка, для остальных статус становится Approved. Отклонение — опасная кнопка и диалог «Reject this request?» с полем Reason от 3 до 300 символов. Короткая причина остаётся в диалоге: «Enter a reason of at least 3 characters.»
+
+У `APPROVED`, если сотрудник не Terminated, кнопка «Cancel leave» и диалог «Return the days to the balance?». Ежегодный отпуск возвращает дни, остальные типы остаток не меняют. `REJECTED` и `CANCELLED` только для просмотра, с причиной решения.
+
+Заявки ещё нет: `getLeaveRequest` возвращает пусто, неизвестный id показывает «Record not found.». Верный диалог пока ничего не записывает. Новых переменных `.env` нет. Схема базы не менялась.
+
+Файлы: `app/(app)/leaves/[id]/page.tsx`, `app/(app)/leaves/[id]/loading.tsx`, `components/leaves/leave-request-card.tsx`, `components/leaves/leave-request-actions.tsx`, `components/leaves/leave-request-skeleton.tsx`, `components/shared/action-links.ts`, `lib/hr/leave-request.ts`, `lib/validators/leave-decision.ts`.
+
+`npm run lint`, `npm test` и `npm run build` прошли. Тесты покрывают кнопки по статусу, текст правила дней, длину причины и время решения. Подсчёт `countLeaveDays` и пересечения не менялись.
+
 ## 2026-12-12 — Список отпусков и новая заявка
 
 Собраны `/leaves` и `/leaves/new`. Описание «Requests that HR creates and decides», кнопка «New request». Фильтры: сотрудник, тип, статус, From, To. Поиск уходит на сервер и пишет в query только непустые значения. Неизвестный тип, статус или дата из адреса убираются. Таблица: Employee, Type, Dates, Days, Status, Created. «Days» — сохранённый снимок. Строка ведёт на `/leaves/{id}`. 10 строк, новые сверху. Пустая база: «No requests yet», «Create a request on behalf of an employee», «New request». Если фильтр ничего не нашёл, то же название, пояснение «Change the query or reset the filters» и кнопка «Reset filters».
