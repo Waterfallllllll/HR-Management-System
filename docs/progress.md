@@ -1,5 +1,17 @@
 # Прогресс
 
+## 2026-12-12 — Демо-данные
+
+Seed `prisma/seed.ts` поднимает набор раздела 15. Повторный запуск сначала удаляет строки в порядке зависимостей и создаёт набор заново. Исторические заявки, задачи, журнал и письма вставляются готовыми строками, сервисы не вызываются. Письма исторических событий записаны как `SENT` и в Resend не отправляются.
+
+После вставки seed сверяет даты и остатки и проверяет инвариант: `usedDays` за год равен сумме `countedDays` одобренных ежегодных заявок этого сотрудника за этот год. Если инвариант нарушен, транзакция откатывается. Без `DEMO_HR_PASSWORD` seed останавливается до записи. Почта пользователя берётся из `DEMO_HR_EMAIL`, иначе `kira.sokolova@northwind.example`. Пароль хешируется как `scrypt` и в репозиторий не попадает.
+
+Проверено на временной локальной PostgreSQL: seed прошёл дважды, инвариант сошёлся. У Елены за 2026 год `usedDays` равен 5, строки остатка Норы за 2026 нет, у Феликса в задаче future-leave одна будущая заявка, в журнале 18 строк. Сервер после проверки остановлен. Новых переменных `.env` нет. Схема базы не менялась.
+
+Файлы: `prisma/seed.ts`, `lib/hr/demo-data.ts`, `lib/hr/demo-data.test.ts`, `lib/hr/leave-balance-invariant.ts`, `lib/hr/leave-balance-invariant.test.ts`, `lib/hr/templates.ts`, `lib/hr/templates.test.ts`, `lib/hr/notification-copy.ts`, `lib/auth/password.ts`, `lib/auth/password.test.ts`.
+
+`npm run lint`, `npm test` и `npm run build` прошли. Тесты: 119. Правила дней отпуска и пересечений не менялись.
+
 ## 2026-12-12 — Схема Prisma
 
 В схеме модели раздела 12 ТЗ: `User`, `Department`, `Employee`, `LeaveBalance`, `LeaveRequest`, `OnboardingTask`, `OffboardingRecord`, `OffboardingTask`, `Holiday`, `Notification`, `AuditLog`. Идентификаторы `cuid`. Зарплата `Decimal(12, 2)`. Календарные даты — `date`. Время событий — `timestamptz(3)`. Связи `onDelete: Restrict`. `User` с `Employee` не связан. Доступные дни отдельным полем не хранятся. Один открытый offboarding уникальным индексом не ограничен.
