@@ -1,5 +1,19 @@
 # Прогресс
 
+## 2026-12-12 — Увольнения: список, форма и карточка
+
+Собраны `/offboarding`, `/offboarding/new` и `/offboarding/{id}`. Описание «Offboarding checklist. The system only records access.», кнопка «New offboarding». Фильтр статуса. Таблица: Employee, Last day, Reason, Progress, Status. Причины: Resignation, Mutual agreement, Contract end, Other. Статусы процедуры: In progress, Completed, Cancelled. 10 строк. Пустая база: «No offboarding cases», «A case creates a checklist and does not change access by itself», «New offboarding». Фильтр без строк — «Reset filters».
+
+Форма 720px: Employee среди Active и Onboarding без открытой процедуры, Last day, Reason, Comment. Комментарий обязателен для Other, 3–500. Чужой `employeeId` в адресе не выбирается. Если у человека есть одобренные отпуска с `startDate` сегодня или позже, под формой список и текст, что система их не отменит. «Start offboarding» открывает диалог «Start offboarding?» / «Start».
+
+Карточка: имя на карточку сотрудника, Last day, Reason, бейдж, полоса прогресса, `TaskRow` без срока (в модели задачи увольнения нет `dueDate`). У `IN_PROGRESS` — «Cancel offboarding» и диалог «Restore the employee's previous status?». Пока обязательные задачи не `DONE`, «Complete offboarding» неактивна и перечисляет оставшиеся. Когда готово — опасный диалог «Complete offboarding?» с фразой про доступы. В Completed и Cancelled меню задач скрыто. Добавлен бейдж `CANCELLED` для задач.
+
+Процедур ещё нет: `listOffboarding`, `listOffboardingEmployees` и `getOffboardingRecord` возвращают пусто, пока нет схемы Prisma. Диалоги пока ничего не записывают. Новых переменных `.env` нет. Схема базы не менялась.
+
+Файлы: `app/(app)/offboarding/page.tsx`, `loading.tsx`, `new/page.tsx`, `new/loading.tsx`, `[id]/page.tsx`, `[id]/loading.tsx`, `components/offboarding/*`, `lib/hr/offboarding.ts`, `lib/hr/offboarding.test.ts`, `lib/validators/offboarding.ts`, `lib/validators/offboarding.test.ts`, `lib/validators/offboarding-list.ts`, `lib/validators/offboarding-list.test.ts`, правки `TaskRow`, `StatusBadge`, `ConfirmDialog`, `employee-card`.
+
+`npm run lint`, `npm test` и `npm run build` прошли. Тесты покрывают query списка, поля формы, команды и диалоги карточки. Правила дней отпуска и пересечений не менялись.
+
 ## 2026-12-12 — Календарь месяца
 
 Собрана `/leaves/calendar`. Описание «Approved leave is filled, pending leave is outlined». Навигация ссылками «Back» и «Next», заголовок «December 2026». Сетка с понедельника по воскресенье. В ячейке число и до двух имён; если людей больше, текст «+N». Имя ведёт на заявку. Одобренная заявка залита, ожидающая обведена. Отклонённые и отменённые на сетку не попадают. Диапазон заявки виден каждым календарным днём, включая выходные. Корпоративный нерабочий день подписан под числом, фон ячейки нейтральный.

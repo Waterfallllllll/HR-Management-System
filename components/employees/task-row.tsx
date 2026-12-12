@@ -19,12 +19,16 @@ import {
   type TaskCommand,
 } from "@/lib/hr/employee-card";
 
+export type TaskRowModel = Omit<OnboardingTaskView, "dueDate"> & {
+  dueDate: string | null;
+};
+
 export function TaskRow({
   task,
   today,
   commandsVisible,
 }: {
-  task: OnboardingTaskView;
+  task: TaskRowModel;
   today: string;
   commandsVisible: boolean;
 }) {
@@ -52,16 +56,18 @@ export function TaskRow({
           </p>
         ) : null}
       </div>
-      <div
-        className={
-          overdue
-            ? "shrink-0 text-right text-sm leading-5 text-warning"
-            : "shrink-0 text-right text-sm leading-5 text-on-surface"
-        }
-      >
-        <time dateTime={task.dueDate}>{task.dueDate}</time>
-        {overdue ? <p>Overdue</p> : null}
-      </div>
+      {task.dueDate ? (
+        <div
+          className={
+            overdue
+              ? "shrink-0 text-right text-sm leading-5 text-warning"
+              : "shrink-0 text-right text-sm leading-5 text-on-surface"
+          }
+        >
+          <time dateTime={task.dueDate}>{task.dueDate}</time>
+          {overdue ? <p>Overdue</p> : null}
+        </div>
+      ) : null}
       {commands.length > 0 ? (
         <TaskMenu title={task.title} commands={commands} />
       ) : null}
@@ -100,7 +106,7 @@ function TaskMenu({
             key={command}
             className="rounded-sm px-2 py-1.5 text-sm leading-5 text-on-surface focus:bg-neutral"
             onClick={() => {
-              // updateOnboardingTask появится вместе с сервисом сотрудников.
+              // updateOnboardingTask / updateOffboardingTask появятся с сервисами.
             }}
           >
             {TASK_COMMAND_LABEL[command]}

@@ -14,6 +14,7 @@ export const TASK_STATUSES = [
   "IN_PROGRESS",
   "DONE",
   "SKIPPED",
+  "CANCELLED",
 ] as const;
 
 export type TaskStatus = (typeof TASK_STATUSES)[number];
@@ -342,7 +343,7 @@ export function taskMenuCommands(
   task: Pick<OnboardingTaskView, "required" | "status">,
   commandsVisible: boolean,
 ): TaskCommand[] {
-  if (!commandsVisible) {
+  if (!commandsVisible || task.status === "CANCELLED") {
     return [];
   }
 
@@ -382,11 +383,18 @@ export function taskCommandStatus(command: TaskCommand): TaskStatus {
 }
 
 export function isTaskOverdue(
-  task: Pick<OnboardingTaskView, "status" | "dueDate">,
+  task: { status: TaskStatus; dueDate: string | null },
   today: string,
 ): boolean {
+  if (!task.dueDate) {
+    return false;
+  }
+
   return (
-    task.dueDate < today && task.status !== "DONE" && task.status !== "SKIPPED"
+    task.dueDate < today &&
+    task.status !== "DONE" &&
+    task.status !== "SKIPPED" &&
+    task.status !== "CANCELLED"
   );
 }
 

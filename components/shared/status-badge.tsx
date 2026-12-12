@@ -58,6 +58,11 @@ const TASK_STATUS_BADGE: Record<TaskStatus, BadgeView> = {
     badge: "bg-neutral text-on-surface-variant",
     dot: "bg-on-surface-variant",
   },
+  CANCELLED: {
+    label: "Cancelled",
+    badge: "bg-neutral-container text-on-neutral-container",
+    dot: "bg-on-neutral-container",
+  },
 };
 
 const LEAVE_STATUS_BADGE: Record<LeaveStatus, BadgeView> = {

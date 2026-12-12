@@ -3,6 +3,7 @@
 import { useRef, type ReactElement } from "react";
 
 import {
+  dangerActionClassName,
   primaryActionClassName,
   secondaryActionClassName,
 } from "@/components/shared/action-links";
@@ -29,6 +30,7 @@ export function ConfirmDialog({
   onOpenChange,
   onConfirm,
   trigger,
+  tone = "primary",
 }: {
   title: string;
   description: string;
@@ -37,6 +39,7 @@ export function ConfirmDialog({
   onOpenChange?: (open: boolean) => void;
   onConfirm?: () => void;
   trigger?: ReactElement;
+  tone?: "primary" | "danger";
 }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -68,7 +71,9 @@ export function ConfirmDialog({
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction
-            className={primaryActionClassName}
+            className={
+              tone === "danger" ? dangerActionClassName : primaryActionClassName
+            }
             onClick={onConfirm}
           >
             {confirmLabel}
