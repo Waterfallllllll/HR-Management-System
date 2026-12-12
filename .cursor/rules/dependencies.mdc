@@ -1,0 +1,29 @@
+---
+description: Какие пакеты ставить и чего не добавлять. Читать перед установкой зависимости, правкой package.json и выбором библиотеки.
+globs: package.json
+alwaysApply: false
+---
+
+# Зависимости
+
+Установлены Next.js 16.5.1, React 19.3.1, Tailwind 4.3.3. Эти версии не понижать и не заменять. Новый пакет брать из списка `docs/tech-stack.md`. Перед кодом на Next.js читать гайд в `node_modules/next/dist/docs/`.
+
+Не добавлять:
+
+- Redis, очереди, воркеры, микросервисы, отдельный Express, tRPC, GraphQL;
+- NextAuth, Clerk, Auth.js, bcrypt и другие пакеты хеширования;
+- `date-fns`, Day.js, Luxon;
+- UI-кит помимо shadcn, вторую библиотеку графиков, тёмную тему, i18n-фреймворк;
+- хранение файлов, S3, PDF, платёжные и кадровые интеграции;
+- Elasticsearch, Prisma Accelerate, e2e-раннер (Playwright, Cypress);
+- React Query и SWR.
+
+Журнал пишется в PostgreSQL в той же транзакции. Письмо уходит в том же HTTP-запросе после коммита. Отдельная очередь для этого не нужна.
+
+```ts
+// Плохо
+import { addDays } from "date-fns";
+
+// Хорошо
+import { addCalendarDays } from "@/lib/hr/dates";
+```

@@ -36,3 +36,24 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+# HR Management System
+
+Правила проекта лежат в `.cursor/rules/*.mdc`. Этот файл — оглавление. Перед работой прочитай правила, чьё условие совпало с задачей. Остальные не подгружай. Блоки Next.js выше обслуживает `next dev`, их не переносить в `.cursor/rules`.
+
+Если условие выполнено, прочитай файл целиком и следуй ему. Совпадение с glob только помогает открыть правило вместе с файлом; условие задачи важнее.
+
+| Правило | Когда читать |
+| --- | --- |
+| [project.mdc](.cursor/rules/project.mdc) | Любая задача в этом репозитории: до ответа о поведении продукта и до первой правки. |
+| [git-workflow.mdc](.cursor/rules/git-workflow.mdc) | Старт фичи, рефакторинга или бага, до первой правки кода. Не читать для вопроса, обзора документа и правки только markdown. |
+| [architecture.mdc](.cursor/rules/architecture.mdc) | Любая работа с архитектурой проекта: слои, потоки, границы модулей, правка `docs/architecture.md`, страницы, actions, route handlers, `proxy.ts`, `lib/`. Читать этот файл до правок. |
+| [hr-processes.mdc](.cursor/rules/hr-processes.mdc) | Сотрудники, оформление, отпуска, календарь, остатки, увольнение. |
+| [ui.mdc](.cursor/rules/ui.mdc) | Вёрстка, компоненты, оболочка, тема, тексты интерфейса, `docs/Design.md`. |
+| [dependencies.mdc](.cursor/rules/dependencies.mdc) | Установка пакета, правка `package.json`, выбор библиотеки. |
+| [database.mdc](.cursor/rules/database.mdc) | Схема Prisma, миграция, индексы, связи. Вместе с ним читай навык postgres-patterns, на который правило ссылается. |
+| [testing.mdc](.cursor/rules/testing.mdc) | Новый функционал, который нужно покрыть тестом, или правка кода, у которого тесты уже есть. |
+| [verification.mdc](.cursor/rules/verification.mdc) | Конец реализации и любое заявление, что код собран, проходит линт или тесты. |
+| [task-completion.mdc](.cursor/rules/task-completion.mdc) | Задача сделана, осталось отчитаться. Журнал `docs/progress.md`, проверка по security-review, схема базы — только если она менялась. |
+
+Несколько условий сразу — прочитать каждое совпавшее правило. Пример: форма одобрения отпуска требует `project`, `architecture`, `hr-processes` и `ui`. Вопрос «какие статусы у заявки» требует только `project` и `hr-processes`.

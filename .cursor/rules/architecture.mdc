@@ -1,0 +1,42 @@
+---
+description: Слои и потоки архитектуры. Читать при любой работе с архитектурой проекта, включая docs/architecture.md, app, lib и proxy.ts.
+globs: "{app,lib}/**/*.{ts,tsx},proxy.ts"
+alwaysApply: false
+---
+
+# Слои
+
+```
+браузер → proxy.ts → Server Component / Server Action / GET Route Handler
+         → lib/hr → lib/db/prisma.ts → PostgreSQL
+         → Resend только после коммита
+```
+
+| Слой | Можно | Нельзя |
+| --- | --- | --- |
+| `components/` | Разметка, вызов действий, состояние формы | Prisma, правила остатка, смена статуса |
+| `app/**/page.tsx` | Разобрать query, вызвать сервис, передать props | Считать дни отпуска заново |
+| `lib/actions/` | Сессия, Zod, вызов сервиса, `revalidatePath`, `redirect` | Повторять проверку, которая уже есть в сервисе |
+| `lib/hr/` | Правила раздела 8 ТЗ, транзакции, журнал, очередь письма | `redirect`, toast, компоненты |
+| `app/api/` | Сессия, query, тот же сервис, JSON | Свои правила и любые методы кроме `GET` |
+
+Мутации только через Server Actions. Файл начинается с `"use server"`. Успех — `{ ok: true, data }`, бизнес-отказ — `{ ok: false, error: { code, message, fieldErrors? } }`. Исключение — только для неожиданной поломки.
+
+```ts
+// Плохо: компонент сам решает, можно ли одобрить отпуск
+await prisma.leaveRequest.update({ data: { status: "APPROVED" } });
+
+// Хорошо: страница читает lib/hr, кнопка вызывает action
+const leave = await getLeave(id);
+return approveLeave({ leaveRequestId: id });
+```
+
+- Route Handler отдаёт `{ data, meta? }` или `{ error: { code, message } }`. `params` — `Promise`. Запись через REST не делать.
+- Страница читает `lib/hr` напрямую и не ходит HTTP к самой себе. Графики получают готовый массив props-ами.
+- React Query, SWR и `use cache` не подключать. После записи — `revalidatePath` по таблице в разделе 10 ТЗ, и только потом `redirect`.
+- `proxy.ts` лежит в корне `my-app`. Файл `middleware.ts` не создавать. Proxy лишь проверяет cookie и редиректит или отвечает 401. Каждое действие и каждый GET проверяют сессию ещё раз.
+- Клиент Prisma — один синглтон в `lib/db/prisma.ts`, через `PrismaPg`. Многошаговая запись — одна `prisma.$transaction` вместе со строкой `AuditLog`.
+- Письмо уходит после коммита. Пустой `RESEND_API_KEY` даёт `SKIPPED` и не откатывает операцию. Исключение Resend в форму не попадает.
+- Даты отпуска и выхода — `YYYY-MM-DD` в UI и API, `DATE` в PostgreSQL, без сдвига часового пояса. Считать в `lib/hr/dates.ts`.
+- Zod на сервере обязателен даже после клиентской проверки. Сообщения пользователю — точные строки раздела 14 ТЗ.
+- Пароль — `crypto.scrypt`, cookie — HMAC. Пароль, cookie и `RESEND_API_KEY` в логи и репозиторий не писать. Секреты только в `.env`, в репозитории — `.env.example`.

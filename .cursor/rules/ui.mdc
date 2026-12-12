@@ -1,0 +1,23 @@
+---
+description: Светлая тема, токены Design.md, shadcn и состояния экранов. Читать при вёрстке, компонентах, оболочке и текстах интерфейса.
+globs: "**/*.tsx,app/**/*.css,docs/Design.md"
+alwaysApply: false
+---
+
+# Интерфейс
+
+Следовать `docs/Design.md`. Только светлая тема: удалить `prefers-color-scheme: dark`, переключатель темы не делать. Шрифт Inter через `next/font/google`, subsets `latin` и `cyrillic`. Язык документа `ru`.
+
+Компоненты shadcn ставить через `npx shadcn@latest add`, не копировать примеры под Tailwind 3. Нужный набор: `sidebar`, `button`, `input`, `textarea`, `label`, `select`, `form`, `card`, `badge`, `table`, `dialog`, `alert-dialog`, `dropdown-menu`, `sheet`, `separator`, `skeleton`, `sonner`, `popover`, `calendar`, `tabs`, `avatar`, `tooltip`, `chart`. Иконки только `lucide-react`. Формы — React Hook Form и Zod. Графики — Recharts, данные с сервера, без заглушек.
+
+Загрузка раздела — `Skeleton` той же сетки, не спиннер на всю страницу. Пустые состояния и подписи кнопок брать дословно из Design.md. Цвет статуса всегда дублируется текстом. Белый текст на `success` не использовать.
+
+`/login` вне оболочки. Группа `(app)` в URL не входит. Календарь активен на `/leaves/calendar` и не должен одновременно подсвечивать пункт «Отпуска».
+
+```tsx
+// Плохо: статус только цветом и подтверждение через браузер
+<button style={{ color: "green" }} onClick={() => confirm("Уволить?")} />
+
+// Хорошо: бейдж с текстом и AlertDialog из Design.md
+<StatusBadge status="ACTIVE" />
+```
