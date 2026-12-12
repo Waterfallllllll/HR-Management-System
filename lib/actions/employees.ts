@@ -237,7 +237,7 @@ export async function updateOnboardingTask(
 
 export async function completeOnboarding(
   input: unknown,
-): Promise<ActionResult<{ id: string; status: "ACTIVE" }>> {
+): Promise<ActionResult<{ id: string; status: "ACTIVE"; emailSent: boolean }>> {
   const session = await requireCurrentUser();
   if (!session.ok) {
     return session;

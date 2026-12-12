@@ -133,7 +133,7 @@ export async function updateOffboardingTask(
 
 export async function completeOffboarding(
   input: unknown,
-): Promise<ActionResult<{ id: string }>> {
+): Promise<ActionResult<{ id: string; emailSent: boolean }>> {
   const session = await requireCurrentUser();
   if (!session.ok) {
     return session;
@@ -150,7 +150,10 @@ export async function completeOffboarding(
       offboardingId,
     });
     revalidateOffboarding(record.employeeId, record.id);
-    return { ok: true, data: { id: record.id } };
+    return {
+      ok: true,
+      data: { id: record.id, emailSent: record.emailSent },
+    };
   } catch (error) {
     if (isHrServiceError(error)) {
       return { ok: false, error: error.toActionError() };

@@ -513,7 +513,7 @@ function requirePending(status: LeaveStatus): void {
 export async function approveLeaveRequest(input: {
   actorId: string;
   leaveRequestId: string;
-}): Promise<{ id: string; employeeId: string }> {
+}): Promise<{ id: string; employeeId: string; emailSent: boolean }> {
   const notification = await prisma.$transaction(async (tx) => {
     const request = await readLeaveForDecision(tx, input.leaveRequestId);
     requirePending(request.status);
@@ -593,8 +593,12 @@ export async function approveLeaveRequest(input: {
     };
   });
 
-  await deliverNotification(notification.notificationId);
-  return { id: notification.id, employeeId: notification.employeeId };
+  const delivery = await deliverNotification(notification.notificationId);
+  return {
+    id: notification.id,
+    employeeId: notification.employeeId,
+    emailSent: delivery.status === "SENT",
+  };
 }
 
 function decisionReason(note: string): string {
@@ -618,7 +622,7 @@ export async function rejectLeaveRequest(input: {
   actorId: string;
   leaveRequestId: string;
   decisionNote: string;
-}): Promise<{ id: string; employeeId: string }> {
+}): Promise<{ id: string; employeeId: string; emailSent: boolean }> {
   const notification = await prisma.$transaction(async (tx) => {
     const request = await readLeaveForDecision(tx, input.leaveRequestId);
     requirePending(request.status);
@@ -675,8 +679,12 @@ export async function rejectLeaveRequest(input: {
     };
   });
 
-  await deliverNotification(notification.notificationId);
-  return { id: notification.id, employeeId: notification.employeeId };
+  const delivery = await deliverNotification(notification.notificationId);
+  return {
+    id: notification.id,
+    employeeId: notification.employeeId,
+    emailSent: delivery.status === "SENT",
+  };
 }
 
 export async function cancelLeaveRequest(input: {

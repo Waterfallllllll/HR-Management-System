@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { primaryActionClassName } from "@/components/shared/action-links";
+import { SAVE_TOAST, showSavedToast } from "@/components/shared/save-toast";
 import { Button } from "@/components/ui/button";
 import { completeOnboarding } from "@/lib/actions/employees";
 
@@ -32,6 +33,7 @@ export function FinishOnboardingDialog({ employeeId }: { employeeId: string }) {
               setError(result.error.message);
               return;
             }
+            showSavedToast(SAVE_TOAST.activated, result.data.emailSent);
             router.refresh();
           })();
         }}

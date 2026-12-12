@@ -86,7 +86,7 @@ export async function createLeaveRequest(
 
 export async function approveLeaveRequest(
   input: unknown,
-): Promise<ActionResult<{ id: string }>> {
+): Promise<ActionResult<{ id: string; emailSent: boolean }>> {
   const session = await requireCurrentUser();
   if (!session.ok) {
     return session;
@@ -103,7 +103,10 @@ export async function approveLeaveRequest(
       leaveRequestId,
     });
     revalidateLeave(approved.employeeId, approved.id);
-    return { ok: true, data: { id: approved.id } };
+    return {
+      ok: true,
+      data: { id: approved.id, emailSent: approved.emailSent },
+    };
   } catch (error) {
     const rejected = actionError(error);
     if (rejected) {
@@ -115,7 +118,7 @@ export async function approveLeaveRequest(
 
 export async function rejectLeaveRequest(
   input: unknown,
-): Promise<ActionResult<{ id: string }>> {
+): Promise<ActionResult<{ id: string; emailSent: boolean }>> {
   const session = await requireCurrentUser();
   if (!session.ok) {
     return session;
@@ -149,7 +152,10 @@ export async function rejectLeaveRequest(
       decisionNote: parsed.data.decisionNote,
     });
     revalidateLeave(rejected.employeeId, rejected.id);
-    return { ok: true, data: { id: rejected.id } };
+    return {
+      ok: true,
+      data: { id: rejected.id, emailSent: rejected.emailSent },
+    };
   } catch (error) {
     const failure = actionError(error);
     if (failure) {

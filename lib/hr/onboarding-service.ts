@@ -135,7 +135,7 @@ export async function updateOnboardingTask(input: {
 export async function completeOnboarding(input: {
   actorId: string;
   employeeId: string;
-}): Promise<{ id: string; status: "ACTIVE" }> {
+}): Promise<{ id: string; status: "ACTIVE"; emailSent: boolean }> {
   const employee = await prisma.employee.findUnique({
     where: { id: input.employeeId },
     select: {
@@ -188,7 +188,11 @@ export async function completeOnboarding(input: {
     });
   });
 
-  await deliverNotification(notification.id);
+  const delivery = await deliverNotification(notification.id);
 
-  return { id: employee.id, status: "ACTIVE" };
+  return {
+    id: employee.id,
+    status: "ACTIVE",
+    emailSent: delivery.status === "SENT",
+  };
 }
