@@ -2,6 +2,12 @@ import { Resend } from "resend";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import {
+  classifyEmailDelivery,
+  emailErrorText,
+  resendApiKey,
+  type EmailDelivery,
+} from "@/lib/hr/email-delivery";
 import type { LeaveType } from "@/lib/hr/employee-card";
 import {
   NOTIFICATION_SUBJECT,
@@ -129,11 +135,48 @@ export async function queueOffboardingCompleted(
   });
 }
 
+function storedSecrets(): string[] {
+  const secrets = [
+    resendApiKey(process.env.RESEND_API_KEY),
+    process.env.DATABASE_URL?.trim(),
+  ];
+
+  return secrets.filter((secret): secret is string => Boolean(secret));
+}
+
+async function persistDelivery(
+  notificationId: string,
+  delivery: EmailDelivery,
+): Promise<void> {
+  if (delivery.status === "SKIPPED") {
+    await prisma.notification.update({
+      where: { id: notificationId },
+      data: { status: "SKIPPED", error: null },
+    });
+    return;
+  }
+
+  if (delivery.status === "FAILED") {
+    await prisma.notification.update({
+      where: { id: notificationId },
+      data: { status: "FAILED", error: delivery.error },
+    });
+    return;
+  }
+
+  await prisma.notification.update({
+    where: { id: notificationId },
+    data: { status: "SENT", sentAt: delivery.sentAt, error: null },
+  });
+}
+
 /**
  * Отправка после коммита. Пустой ключ — `SKIPPED`, без отката операции.
  * Исключение Resend наружу не пробрасывается.
  */
-export async function deliverNotification(notificationId: string): Promise<void> {
+export async function deliverNotification(
+  notificationId: string,
+): Promise<EmailDelivery> {
   try {
     const notification = await prisma.notification.findUnique({
       where: { id: notificationId },
@@ -143,56 +186,69 @@ export async function deliverNotification(notificationId: string): Promise<void>
         toEmail: true,
         subject: true,
         body: true,
+        error: true,
+        sentAt: true,
       },
     });
 
-    if (!notification || notification.status !== "PENDING") {
-      return;
+    if (!notification) {
+      return { status: "FAILED", error: "Send failed." };
     }
 
-    const apiKey = process.env.RESEND_API_KEY?.trim();
-    if (!apiKey) {
-      await prisma.notification.update({
-        where: { id: notification.id },
-        data: { status: "SKIPPED", sentAt: new Date(), error: null },
-      });
-      return;
+    if (notification.status === "SENT") {
+      return {
+        status: "SENT",
+        sentAt: notification.sentAt ?? new Date(),
+      };
     }
 
-    const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
-      from: fromAddress(),
-      to: notification.toEmail,
-      subject: notification.subject,
-      text: notification.body,
+    if (notification.status === "SKIPPED") {
+      return { status: "SKIPPED" };
+    }
+
+    if (notification.status !== "PENDING") {
+      return {
+        status: "FAILED",
+        error: notification.error ?? "Send failed.",
+      };
+    }
+
+    const apiKey = resendApiKey(process.env.RESEND_API_KEY);
+    const delivery = await classifyEmailDelivery({
+      apiKey,
+      now: new Date(),
+      send: async () => {
+        if (!apiKey) {
+          return { error: { message: "Send failed." } };
+        }
+
+        const resend = new Resend(apiKey);
+        const { error } = await resend.emails.send({
+          from: fromAddress(),
+          to: notification.toEmail,
+          subject: notification.subject,
+          text: notification.body,
+        });
+
+        return { error: error ? { message: error.message } : null };
+      },
     });
 
-    if (error) {
-      await prisma.notification.update({
-        where: { id: notification.id },
-        data: {
-          status: "FAILED",
-          error: error.message.slice(0, 500),
-        },
-      });
-      return;
-    }
-
-    await prisma.notification.update({
-      where: { id: notification.id },
-      data: { status: "SENT", sentAt: new Date(), error: null },
-    });
+    await persistDelivery(notification.id, delivery);
+    return delivery;
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message.slice(0, 500) : "Send failed.";
+    const message = error instanceof Error ? error.message : "Send failed.";
+    const safe = emailErrorText(message, storedSecrets());
 
     try {
       await prisma.notification.update({
         where: { id: notificationId },
-        data: { status: "FAILED", error: message },
+        data: { status: "FAILED", error: safe },
       });
     } catch {
       // Статус письма не должен ронять уже сохранённую HR-операцию.
     }
+
+    return { status: "FAILED", error: safe };
   }
 }

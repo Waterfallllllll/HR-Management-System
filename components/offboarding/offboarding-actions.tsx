@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/employees/confirm-dialog";
+import { SAVE_TOAST, showSavedToast } from "@/components/shared/save-toast";
 import {
   dangerActionClassName,
   primaryActionClassName,
@@ -63,6 +64,7 @@ export function CompleteOffboardingDialog({
               setError(result.error.message);
               return;
             }
+            showSavedToast(SAVE_TOAST.offboarding, result.data.emailSent);
             router.refresh();
           })();
         }}

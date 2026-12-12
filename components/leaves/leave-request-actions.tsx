@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { ConfirmDialog } from "@/components/employees/confirm-dialog";
+import { SAVE_TOAST, showSavedToast } from "@/components/shared/save-toast";
 import {
   dangerActionClassName,
   primaryActionClassName,
@@ -117,6 +118,7 @@ function ApproveLeaveDialog({
               setError(result.error.message);
               return;
             }
+            showSavedToast(SAVE_TOAST.approved, result.data.emailSent);
             router.refresh();
           })();
         }}
@@ -246,6 +248,7 @@ function RejectLeaveDialog({ leaveRequestId }: { leaveRequestId: string }) {
             }
 
             close();
+            showSavedToast(SAVE_TOAST.rejected, result.data.emailSent);
             router.refresh();
           })}
         >

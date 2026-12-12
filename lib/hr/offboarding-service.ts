@@ -551,7 +551,12 @@ export async function updateOffboardingTask(input: {
 export async function completeOffboarding(input: {
   actorId: string;
   offboardingId: string;
-}): Promise<{ id: string; employeeId: string; status: "COMPLETED" }> {
+}): Promise<{
+  id: string;
+  employeeId: string;
+  status: "COMPLETED";
+  emailSent: boolean;
+}> {
   const completedRecord = await prisma.$transaction(async (tx) => {
     const existing = await tx.offboardingRecord.findUnique({
       where: { id: input.offboardingId },
@@ -657,12 +662,13 @@ export async function completeOffboarding(input: {
     };
   });
 
-  await deliverNotification(completedRecord.notificationId);
+  const delivery = await deliverNotification(completedRecord.notificationId);
 
   return {
     id: completedRecord.id,
     employeeId: completedRecord.employeeId,
     status: "COMPLETED",
+    emailSent: delivery.status === "SENT",
   };
 }
 

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+
+import { Toaster } from "@/components/ui/sonner";
+
 import "./globals.css";
 
 const inter = Inter({
@@ -21,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${inter.variable} ${inter.className} h-full`}>
       <body className="min-h-svh bg-neutral text-on-surface antialiased">
         {children}
+        <Toaster />
       </body>
     </html>
   );
