@@ -10,9 +10,9 @@ import { primaryActionClassName } from "@/components/shared/action-links";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
   OFFBOARDING_PAGE_SIZE,
-  listOffboarding,
   offboardingListHref,
 } from "@/lib/hr/offboarding";
+import { listOffboarding } from "@/lib/hr/offboarding-service";
 import { parseOffboardingListQuery } from "@/lib/validators/offboarding-list";
 
 export const metadata: Metadata = {

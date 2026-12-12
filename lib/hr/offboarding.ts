@@ -220,29 +220,23 @@ export function futureLeaveSummary(
   return `${count} approved leaves start today or later.`;
 }
 
-/** Пока нет схемы Prisma, кандидатов для новой процедуры нет. */
-export async function listOffboardingEmployees(): Promise<
-  OffboardingEmployeeOption[]
-> {
-  return [];
-}
+/** Окно страницы: сначала открытые процедуры, затем остальные. */
+export function offboardingListWindow(
+  inProgressTotal: number,
+  page: number,
+  pageSize: number,
+): {
+  inProgressSkip: number;
+  inProgressTake: number;
+  restSkip: number;
+  restTake: number;
+} {
+  const openTotal = Math.max(0, inProgressTotal);
+  const start = Math.max(0, page - 1) * pageSize;
+  const inProgressSkip = Math.min(start, openTotal);
+  const inProgressTake = Math.min(pageSize, openTotal - inProgressSkip);
+  const restSkip = Math.max(0, start - openTotal);
+  const restTake = pageSize - inProgressTake;
 
-/** Пока нет схемы Prisma, процедур увольнения нет. */
-export async function listOffboarding(
-  query: OffboardingListQuery,
-): Promise<OffboardingListResult> {
-  return {
-    items: [],
-    page: query.page,
-    pageSize: OFFBOARDING_PAGE_SIZE,
-    total: 0,
-  };
-}
-
-/** Пока нет схемы Prisma, карточки процедуры нет. */
-export async function getOffboardingRecord(
-  id: string,
-): Promise<OffboardingRecordCard | null> {
-  void id;
-  return null;
+  return { inProgressSkip, inProgressTake, restSkip, restTake };
 }

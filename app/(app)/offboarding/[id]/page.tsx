@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { OffboardingCard } from "@/components/offboarding/offboarding-card";
 import { todayIso } from "@/lib/hr/dates";
-import { getOffboardingRecord } from "@/lib/hr/offboarding";
+import { getOffboardingRecord } from "@/lib/hr/offboarding-service";
 
 export const metadata: Metadata = {
   title: "Offboarding",
@@ -15,11 +15,12 @@ export default async function OffboardingRecordPage({
 }: PageProps<"/offboarding/[id]">) {
   await connection();
   const { id } = await params;
-  const record = await getOffboardingRecord(id);
+  const today = todayIso();
+  const record = await getOffboardingRecord(id, today);
 
   if (!record) {
     notFound();
   }
 
-  return <OffboardingCard record={record} today={todayIso()} />;
+  return <OffboardingCard record={record} today={today} />;
 }

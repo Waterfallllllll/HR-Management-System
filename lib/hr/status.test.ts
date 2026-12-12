@@ -4,6 +4,11 @@ import {
   completeOnboardingGuard,
   onboardingTaskTransitionError,
 } from "@/lib/hr/onboarding-transitions";
+import {
+  cancelOffboardingGuard,
+  completeOffboardingGuard,
+  offboardingTaskTransitionError,
+} from "@/lib/hr/offboarding-transitions";
 
 describe("onboarding task transitions", () => {
   it("rejects skipping a required task", () => {
@@ -74,5 +79,47 @@ describe("complete onboarding", () => {
       completeOnboardingGuard("ACTIVE", [{ required: true, status: "DONE" }])
         ?.code,
     ).toBe("INVALID_STATUS");
+  });
+});
+
+describe("offboarding status", () => {
+  it("rejects skipping a required offboarding task", () => {
+    expect(offboardingTaskTransitionError("TODO", "SKIPPED", true)).toEqual({
+      code: "TASK_REQUIRED",
+      message: "A required task cannot be skipped.",
+    });
+  });
+
+  it("rejects completion when a required task is not done", () => {
+    expect(
+      completeOffboardingGuard("IN_PROGRESS", [
+        { required: true, status: "DONE" },
+        { required: true, status: "TODO" },
+        { required: false, status: "TODO" },
+      ]),
+    ).toEqual({
+      code: "OFFBOARDING_INCOMPLETE",
+      message: "Finish the required offboarding tasks first.",
+    });
+  });
+
+  it("allows completion when every required task is done", () => {
+    expect(
+      completeOffboardingGuard("IN_PROGRESS", [
+        { required: true, status: "DONE" },
+        { required: false, status: "TODO" },
+      ]),
+    ).toBeNull();
+  });
+
+  it("rejects cancelling a completed offboarding", () => {
+    expect(cancelOffboardingGuard("COMPLETED")).toEqual({
+      code: "INVALID_STATUS",
+      message: "This action is not available right now.",
+    });
+    expect(completeOffboardingGuard("COMPLETED", [])).toEqual({
+      code: "INVALID_STATUS",
+      message: "This action is not available right now.",
+    });
   });
 });

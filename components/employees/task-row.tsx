@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { updateOnboardingTask } from "@/lib/actions/employees";
+import { updateOffboardingTask } from "@/lib/actions/offboarding";
 import {
   isTaskOverdue,
   TASK_COMMAND_LABEL,
@@ -36,7 +37,6 @@ export function TaskRow({
   task: TaskRowModel;
   today: string;
   commandsVisible: boolean;
-  /** Задачи увольнения пишутся отдельным сервисом (пункт 18). */
   process?: "onboarding" | "offboarding";
 }) {
   const commands = taskMenuCommands(task, commandsVisible);
@@ -126,16 +126,13 @@ function TaskMenu({
               key={command}
               className="rounded-sm px-2 py-1.5 text-sm leading-5 text-on-surface focus:bg-neutral"
               onClick={() => {
-                if (process !== "onboarding") {
-                  return;
-                }
-
                 void (async () => {
                   setError(null);
-                  const result = await updateOnboardingTask({
-                    taskId,
-                    status: taskCommandStatus(command),
-                  });
+                  const status = taskCommandStatus(command);
+                  const result =
+                    process === "offboarding"
+                      ? await updateOffboardingTask({ taskId, status })
+                      : await updateOnboardingTask({ taskId, status });
                   if (!result.ok) {
                     setError(result.error.message);
                     return;

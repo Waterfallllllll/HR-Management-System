@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { ConfirmDialog } from "@/components/employees/confirm-dialog";
@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { createOffboarding } from "@/lib/actions/offboarding";
 import {
   OFFBOARDING_REASON_LABEL,
   OFFBOARDING_REASONS,
@@ -42,6 +43,19 @@ const hintClassName = "text-xs leading-4 font-medium text-on-surface-variant";
 
 const errorClassName = "text-xs leading-4 font-medium text-error";
 
+const OFFBOARDING_FIELDS = [
+  "employeeId",
+  "terminationDate",
+  "reason",
+  "reasonNote",
+] as const;
+
+function isOffboardingField(
+  field: string,
+): field is (typeof OFFBOARDING_FIELDS)[number] {
+  return (OFFBOARDING_FIELDS as readonly string[]).includes(field);
+}
+
 export function OffboardingForm({
   today,
   employees,
@@ -54,6 +68,10 @@ export function OffboardingForm({
   defaultValues: OffboardingFormInput;
 }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [draft, setDraft] = useState<OffboardingFormInput | null>(null);
+  const [pending, setPending] = useState(false);
+  const busy = useRef(false);
   const employeeKey = employees
     .map((employee) => `${employee.id}\0${employee.startDate}`)
     .join("\n");
@@ -75,6 +93,7 @@ export function OffboardingForm({
     register,
     control,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<OffboardingFormInput>({
     resolver: zodResolver(schema),
@@ -103,10 +122,17 @@ export function OffboardingForm({
         method="post"
         aria-label="New offboarding"
         className="flex w-full max-w-[720px] flex-col gap-4 rounded-md border border-outline bg-surface p-5 shadow-sm"
-        onSubmit={handleSubmit(() => {
+        onSubmit={handleSubmit((values) => {
+          setFormError(null);
+          setDraft(values);
           setConfirmOpen(true);
         })}
       >
+        {formError ? (
+          <p className={errorClassName} role="alert">
+            {formError}
+          </p>
+        ) : null}
         <div className="grid grid-cols-1 gap-4 min-[1024px]:grid-cols-2">
           <Field className="min-w-0 gap-1">
             <FieldLabel htmlFor="offboarding-employee" className={labelClassName}>
@@ -286,11 +312,11 @@ export function OffboardingForm({
           </Link>
           <Button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || pending}
             aria-busy={isSubmitting}
             className="h-9 rounded-sm bg-primary px-3 text-sm leading-5 font-normal text-on-primary hover:bg-primary-hover focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary"
           >
-            {isSubmitting ? (
+            {isSubmitting || pending ? (
               <Loader2 aria-hidden className="animate-spin" strokeWidth={1.75} />
             ) : null}
             Start offboarding
@@ -304,7 +330,38 @@ export function OffboardingForm({
         description={OFFBOARDING_DIALOG.startDescription}
         confirmLabel={OFFBOARDING_DIALOG.startConfirm}
         onConfirm={() => {
-          // createOffboarding появится вместе с сервисом увольнения.
+          if (!draft || busy.current) {
+            return;
+          }
+
+          busy.current = true;
+          setPending(true);
+          void (async () => {
+            const result = await createOffboarding(draft);
+            busy.current = false;
+            if (result.ok) {
+              return;
+            }
+
+            setPending(false);
+
+            const fieldErrors = result.error.fieldErrors;
+            if (fieldErrors) {
+              for (const [field, messages] of Object.entries(fieldErrors)) {
+                const message = messages[0];
+                if (!message || !isOffboardingField(field)) {
+                  continue;
+                }
+                setError(field, { message });
+              }
+            }
+
+            if (!fieldErrors) {
+              setFormError(result.error.message);
+            }
+
+            setConfirmOpen(false);
+          })();
         }}
       />
     </>

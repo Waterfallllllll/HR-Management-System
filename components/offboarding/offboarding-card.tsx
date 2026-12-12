@@ -84,7 +84,9 @@ export function OffboardingCard({
         </div>
         <div className="flex flex-col items-start gap-3 min-[1024px]:items-end">
           <StatusBadge kind="offboarding" status={record.status} />
-          {showCancel ? <CancelOffboardingDialog /> : null}
+          {showCancel ? (
+            <CancelOffboardingDialog offboardingId={record.id} />
+          ) : null}
         </div>
       </header>
       <section
@@ -100,12 +102,12 @@ export function OffboardingCard({
           />
           {finish.kind === "ready" ? (
             <div className="rounded-sm bg-primary-container p-4 text-primary">
-              <CompleteOffboardingDialog />
+              <CompleteOffboardingDialog offboardingId={record.id} />
             </div>
           ) : null}
           {finish.kind === "blocked" ? (
             <div className="flex flex-col items-start gap-2">
-              <CompleteOffboardingDialog disabled />
+              <CompleteOffboardingDialog offboardingId={record.id} disabled />
               <p className="text-sm leading-5 text-on-surface">
                 Finish the required offboarding tasks first.
               </p>

@@ -8,6 +8,7 @@ import {
   activationEmailBody,
   leaveApprovedEmailBody,
   leaveRejectedEmailBody,
+  offboardingCompletedEmailBody,
 } from "@/lib/hr/notification-copy";
 
 const DEFAULT_FROM = "Northwind HR <hr@northwind.example>";
@@ -99,6 +100,30 @@ export async function queueLeaveRejected(
       employeeId: input.employeeId,
       relatedType: "LeaveRequest",
       relatedId: input.leaveRequestId,
+    },
+    select: { id: true },
+  });
+}
+
+export async function queueOffboardingCompleted(
+  tx: Prisma.TransactionClient,
+  input: {
+    offboardingId: string;
+    employeeId: string;
+    email: string;
+    terminationDate: string;
+  },
+): Promise<{ id: string }> {
+  return tx.notification.create({
+    data: {
+      type: "OFFBOARDING_COMPLETED",
+      status: "PENDING",
+      toEmail: input.email,
+      subject: NOTIFICATION_SUBJECT.OFFBOARDING_COMPLETED,
+      body: offboardingCompletedEmailBody(input.terminationDate),
+      employeeId: input.employeeId,
+      relatedType: "OffboardingRecord",
+      relatedId: input.offboardingId,
     },
     select: { id: true },
   });

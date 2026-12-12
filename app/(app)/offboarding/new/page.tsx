@@ -3,10 +3,8 @@ import { connection } from "next/server";
 
 import { OffboardingForm } from "@/components/offboarding/offboarding-form";
 import { todayIso } from "@/lib/hr/dates";
-import {
-  listOffboardingEmployees,
-  preselectedOffboardingEmployeeId,
-} from "@/lib/hr/offboarding";
+import { preselectedOffboardingEmployeeId } from "@/lib/hr/offboarding";
+import { listOffboardingEmployees } from "@/lib/hr/offboarding-service";
 import { emptyOffboardingForm } from "@/lib/validators/offboarding";
 
 export const metadata: Metadata = {
@@ -23,7 +21,8 @@ export default async function NewOffboardingPage({
 }: PageProps<"/offboarding/new">) {
   await connection();
   const params = await searchParams;
-  const employees = await listOffboardingEmployees();
+  const today = todayIso();
+  const employees = await listOffboardingEmployees(today);
   const employeeId = preselectedOffboardingEmployeeId(
     employees,
     firstQueryValue(
@@ -33,7 +32,7 @@ export default async function NewOffboardingPage({
 
   return (
     <OffboardingForm
-      today={todayIso()}
+      today={today}
       employees={employees}
       cancelHref="/offboarding"
       defaultValues={{ ...emptyOffboardingForm, employeeId }}

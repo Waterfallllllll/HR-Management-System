@@ -7,6 +7,7 @@ import {
   offboardingCommandsVisible,
   offboardingFinishState,
   offboardingListHref,
+  offboardingListWindow,
   preselectedOffboardingEmployeeId,
   terminationDateBounds,
   type OffboardingTaskView,
@@ -34,6 +35,23 @@ describe("offboarding list href", () => {
     expect(offboardingListHref({ status: "IN_PROGRESS", page: 2 })).toBe(
       "/offboarding?status=IN_PROGRESS&page=2",
     );
+  });
+});
+
+describe("offboarding list window", () => {
+  it("fills the page with open cases before the rest", () => {
+    expect(offboardingListWindow(12, 2, 10)).toEqual({
+      inProgressSkip: 10,
+      inProgressTake: 2,
+      restSkip: 0,
+      restTake: 8,
+    });
+    expect(offboardingListWindow(3, 2, 10)).toEqual({
+      inProgressSkip: 3,
+      inProgressTake: 0,
+      restSkip: 7,
+      restTake: 10,
+    });
   });
 });
 
