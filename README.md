@@ -1,73 +1,90 @@
 # Northwind HR
 
-Внутренняя панель HR компании Northwind Labs. Единственная учётная запись — Кира Соколова. Сотрудники в базе — карточки, не пользователи: войти под ними нельзя.
+Internal HR panel for Northwind Labs. There is one account, Kira Sokolova. Employees in the database are profiles, not users: they cannot sign in.
 
-Приложение ведёт оформление, отпуска и увольнение. Оно не считает зарплату, не выпускает документы, не отзывает доступы и не открывает личный кабинет сотруднику. Интерфейс на английском.
+The app handles onboarding, leave, and offboarding. It does not calculate pay, issue documents, revoke access, or give employees a personal account. The interface is in English.
 
-| Маршрут | Экран |
+| Route | Screen |
 | --- | --- |
-| `/` | Обзор |
-| `/employees` | Сотрудники |
-| `/onboarding` | Очередь оформления |
-| `/leaves` | Заявки на отпуск |
-| `/leaves/calendar` | Календарь |
-| `/offboarding` | Увольнение |
-| `/audit` | Журнал, только чтение |
+| `/` | Overview |
+| `/employees` | Employees |
+| `/onboarding` | Onboarding queue |
+| `/leaves` | Leave requests |
+| `/leaves/calendar` | Calendar |
+| `/offboarding` | Offboarding |
+| `/audit` | Audit log, read only |
 
-Правила, данные и приёмка — в `docs/TZ.md`.
+Rules, data, and acceptance criteria are in `docs/TZ.md`.
 
-## Что нужно
+## Requirements
 
-- Node.js 24.15 или новее
+- Node.js 24.15 or newer
 - npm
-- PostgreSQL 16 или новее
+- PostgreSQL 16 or newer
 
-Docker в состав решения не входит: база поднимается локально или на любом совместимом хосте.
+Docker is not part of this project. Run PostgreSQL locally, or point the app at any compatible host.
 
-## Запуск
+## Setup
 
 ```bash
 npm install
 ```
 
-Скопируйте шаблон окружения и заполните его. Файл `.env` не коммитится.
+Copy the environment template and fill it in. `.env` is not committed.
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-| Переменная | Что записать |
+| Variable | What to set |
 | --- | --- |
-| `DATABASE_URL` | Строка PostgreSQL, например `postgresql://USER:PASSWORD@localhost:5432/northwind_hr` |
-| `SESSION_SECRET` | Секрет сессии, не короче 32 символов. Придумайте свой |
-| `DEMO_HR_EMAIL` | Почта входа. Если строку не менять, это `kira.sokolova@northwind.example` |
-| `DEMO_HR_PASSWORD` | Пароль входа. Придумайте свой. Без этой переменной seed останавливается |
-| `RESEND_API_KEY` | Можно оставить пустым: операция сохранится, письмо получит статус skipped |
-| `HR_FROM_EMAIL` | Адрес отправителя. В шаблоне уже стоит демо-адрес |
+| `DATABASE_URL` | PostgreSQL connection string, for example `postgresql://USER:PASSWORD@localhost:5432/northwind_hr` |
+| `SESSION_SECRET` | Session secret, at least 32 characters. Choose your own |
+| `DEMO_HR_EMAIL` | Sign-in email. Leave the template value to use `kira.sokolova@northwind.example` |
+| `DEMO_HR_PASSWORD` | Sign-in password. Choose your own. Seed stops if this variable is missing |
+| `RESEND_API_KEY` | May be empty. The HR operation is still saved, and the email is marked skipped |
+| `HR_FROM_EMAIL` | Sender address. The template already has a demo address |
 
-Сервер PostgreSQL должен быть запущен. Команда ниже удаляет базу из `DATABASE_URL`, применяет миграции и загружает демо-данные. На боевой базе её не запускают. Prisma спросит подтверждение.
+PostgreSQL must be running. The command below drops the database in `DATABASE_URL`, applies migrations, and loads demo data. Do not run it against a production database. Prisma asks for confirmation.
 
 ```bash
 npx prisma migrate reset
 npm run dev
 ```
 
-Откройте [http://localhost:3000](http://localhost:3000). Без сессии панель уходит на `/login`.
+Open [http://localhost:3000](http://localhost:3000). Without a session the panel redirects to `/login`.
 
-## Вход
+## Sign in
 
-На экране **Sign in** / **Sign in for HR**:
+On **Sign in** / **Sign in for HR**:
 
-1. В поле **Email** — значение `DEMO_HR_EMAIL`. По умолчанию `kira.sokolova@northwind.example`.
-2. В поле **Password** — тот `DEMO_HR_PASSWORD`, который стоял в `.env` в момент seed.
-3. Нажмите **Sign in**. Откроется обзор.
+1. **Email** is the value of `DEMO_HR_EMAIL`. The default is `kira.sokolova@northwind.example`.
+2. **Password** is the `DEMO_HR_PASSWORD` that was in `.env` when seed ran.
+3. Click **Sign in**. The overview opens.
 
-Неверная пара почты и пароля показывает одну ошибку: `Incorrect email or password.` Выход — **Log out** в шапке. Сессия живёт 7 дней.
+A wrong email and password shows one error: `Incorrect email or password.` **Log out** is in the header. The session lasts 7 days.
 
-Пароль в репозиторий не записывается: seed хранит только хеш. Если поменять `DEMO_HR_PASSWORD` уже после seed, старый пароль продолжит действовать, пока демо-набор не будет создан заново:
+The password is not stored in the repository: seed keeps only a hash. If you change `DEMO_HR_PASSWORD` after seed, the old password still works until the demo set is created again:
 
 ```bash
 npm run db:seed
 ```
 
-Повторный seed удаляет текущие строки и собирает демо-набор с новым паролем. На боевой базе его не запускают.
+Running seed again deletes the current rows and rebuilds the demo set with the new password. Do not run it against a production database.
+
+## When the database port changes
+
+The app and Prisma read the database only from `DATABASE_URL` in `.env`. If PostgreSQL, or a local tool such as `npx prisma dev`, starts on a different port, update that port in `.env` and leave the rest of the string as it is:
+
+```text
+postgresql://USER:PASSWORD@localhost:NEW_PORT/northwind_hr
+```
+
+`.env.example` is only a template. Do not commit `.env`.
+
+A process that is already running keeps the old URL. Stop `npm run dev` and start it again. Restart `npx prisma dev` as well if that is the server you are using, then copy the port it prints into `DATABASE_URL`.
+
+What to do next depends on the database behind the new port:
+
+- The same database, with the schema and demo rows already there: restarting the app is enough.
+- An empty server: load the schema and demo data again with `npx prisma migrate reset`. That command deletes the database named in `DATABASE_URL`. On a database you need to keep, use the migrations that are already applied and run `npm run db:seed` only when you intend to replace the demo rows.
