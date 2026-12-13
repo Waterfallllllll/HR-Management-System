@@ -32,10 +32,8 @@ export function EmployeeTable({
 }) {
   return (
     <div className="overflow-hidden rounded-md border border-outline bg-surface shadow-sm">
-      <Table
-        label="Employees"
-        className="w-full max-[1023px]:min-w-[720px] min-[1024px]:table-fixed"
-      >
+      <div className="overflow-x-auto">
+        <Table label="Employees" className="w-max min-w-full">
         <TableHeader className="bg-neutral [&_tr]:border-outline">
           <TableRow className="border-outline hover:bg-transparent">
             <TableHead className="h-auto px-4 py-2 text-xs leading-4 font-medium text-on-surface-variant">
@@ -66,7 +64,7 @@ export function EmployeeTable({
             >
               <TableHead
                 scope="row"
-                className="h-[52px] px-4 text-left font-normal whitespace-normal text-on-surface"
+                className="h-[52px] px-4 text-left font-normal whitespace-nowrap text-on-surface"
               >
                 <Link
                   href={`/employees/${employee.id}`}
@@ -78,10 +76,10 @@ export function EmployeeTable({
                   {employee.email}
                 </p>
               </TableHead>
-              <TableCell className="h-[52px] px-4 text-sm leading-5 whitespace-normal text-on-surface">
+              <TableCell className="h-[52px] px-4 text-sm leading-5 whitespace-nowrap text-on-surface">
                 {employee.jobTitle}
               </TableCell>
-              <TableCell className="h-[52px] px-4 text-sm leading-5 whitespace-normal text-on-surface">
+              <TableCell className="h-[52px] px-4 text-sm leading-5 whitespace-nowrap text-on-surface">
                 {employee.departmentName}
               </TableCell>
               <TableCell className="h-[52px] px-4">
@@ -96,7 +94,8 @@ export function EmployeeTable({
             </TableRow>
           ))}
         </TableBody>
-      </Table>
+        </Table>
+      </div>
       <Pagination
         page={page}
         pageSize={pageSize}
