@@ -55,6 +55,7 @@ Prisma подключать так, как генерирует установл
 
 - модели, поля, связи и индексы из раздела 12 [ТЗ](./TZ.md) не менять;
 - если CLI создаёт `prisma.config.ts` и забирает строку подключения туда, в `schema.prisma` остаётся `provider = "postgresql"` без второй, конфликтующей копии URL;
+- в `prisma.config.ts` URL — `process.env.DATABASE_URL`, не `env("DATABASE_URL")`. `prisma generate` базу не открывает и должен проходить в CI без `.env`. Миграции по-прежнему требуют переменную;
 - если CLI ожидает `url = env("DATABASE_URL")` в блоке `datasource`, использовать этот вариант;
 - клиент — один синглтон в `lib/db/prisma.ts`. Для адаптера это `new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) })` и импорт из пути, который указал generator (`output`).
 

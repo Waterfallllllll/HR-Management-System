@@ -1,5 +1,15 @@
 # Прогресс
 
+## 2026-12-13 — Клиент Prisma в CI
+
+Модульный набор обзора не запускался: импорт `lib/hr/dashboard.ts` тянет `lib/db/prisma.ts`, а тот — `@/generated/prisma/client`. Каталог `generated/` в git не входит, пайплайн после `npm ci` сразу звал тесты. Теперь линт и каждый слой тестов сначала выполняют `prisma generate`. Генерация базу не открывает. В `prisma.config.ts` строка подключения читается через `process.env.DATABASE_URL`, поэтому CI без `.env` её не роняет. Тесты по-прежнему идут без `DATABASE_URL` и без PostgreSQL.
+
+Новых переменных `.env` нет. Схема базы не менялась.
+
+Файлы: `.github/workflows/ci.yml`, `prisma.config.ts`, `docs/tech-stack.md`.
+
+`npx prisma generate` прошёл без `.env` и без `DATABASE_URL`. `npm run lint` прошёл. `npm run test:unit` — 151 тест, включая обзор. `npm run test:integration` — 18. `npm run build` не запускался.
+
 ## 2026-12-13 — Английские имена и должности в демо
 
 Имена и должности сотрудников в seed переведены на английский и совпадают с почтой: Elena Varga, Head of Engineering и остальные 15 карточек. Строки журнала в демо-наборе используют те же имена. Темы писем остаются строками раздела 9 ТЗ.

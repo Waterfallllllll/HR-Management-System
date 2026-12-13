@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { defineConfig, env } from "prisma/config";
+import { defineConfig } from "prisma/config";
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -8,6 +8,8 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: env("DATABASE_URL"),
+    // env() бросает ошибку, если переменной нет. prisma generate базу не
+    // открывает, а CI запускает тесты без .env — строка может отсутствовать.
+    url: process.env.DATABASE_URL,
   },
 });
