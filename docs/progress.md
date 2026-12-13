@@ -1,5 +1,13 @@
 # Прогресс
 
+## 2026-12-13 — README запуска и входа
+
+`README.md` описывает Northwind HR, требования Node.js и PostgreSQL, копирование `.env.example`, `prisma migrate reset`, `npm run dev` и вход Киры Соколовой. Пароль в файл не записан: он берётся из `DEMO_HR_PASSWORD` на момент seed.
+
+Новых переменных `.env` нет. Схема базы не менялась.
+
+Файлы: `README.md`.
+
 ## 2026-12-13 — CI на GitHub Actions
 
 Пуш в любую ветку запускает `.github/workflows/ci.yml`. Отдельные задания: линт и три слоя тестов — `test:unit`, `test:integration`, `test:component`. Node.js 24, установка через `npm ci` по lockfile. PostgreSQL, `.env` и секреты пайплайну не нужны: интеграционные тесты идут в памяти транзакций.

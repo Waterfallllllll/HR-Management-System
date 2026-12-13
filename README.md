@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Northwind HR
 
-## Getting Started
+Внутренняя панель HR компании Northwind Labs. Единственная учётная запись — Кира Соколова. Сотрудники в базе — карточки, не пользователи: войти под ними нельзя.
 
-First, run the development server:
+Приложение ведёт оформление, отпуска и увольнение. Оно не считает зарплату, не выпускает документы, не отзывает доступы и не открывает личный кабинет сотруднику. Интерфейс на английском.
+
+| Маршрут | Экран |
+| --- | --- |
+| `/` | Обзор |
+| `/employees` | Сотрудники |
+| `/onboarding` | Очередь оформления |
+| `/leaves` | Заявки на отпуск |
+| `/leaves/calendar` | Календарь |
+| `/offboarding` | Увольнение |
+| `/audit` | Журнал, только чтение |
+
+Правила, данные и приёмка — в `docs/TZ.md`.
+
+## Что нужно
+
+- Node.js 24.15 или новее
+- npm
+- PostgreSQL 16 или новее
+
+Docker в состав решения не входит: база поднимается локально или на любом совместимом хосте.
+
+## Запуск
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Скопируйте шаблон окружения и заполните его. Файл `.env` не коммитится.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```powershell
+Copy-Item .env.example .env
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Переменная | Что записать |
+| --- | --- |
+| `DATABASE_URL` | Строка PostgreSQL, например `postgresql://USER:PASSWORD@localhost:5432/northwind_hr` |
+| `SESSION_SECRET` | Секрет сессии, не короче 32 символов. Придумайте свой |
+| `DEMO_HR_EMAIL` | Почта входа. Если строку не менять, это `kira.sokolova@northwind.example` |
+| `DEMO_HR_PASSWORD` | Пароль входа. Придумайте свой. Без этой переменной seed останавливается |
+| `RESEND_API_KEY` | Можно оставить пустым: операция сохранится, письмо получит статус skipped |
+| `HR_FROM_EMAIL` | Адрес отправителя. В шаблоне уже стоит демо-адрес |
 
-## Learn More
+Сервер PostgreSQL должен быть запущен. Команда ниже удаляет базу из `DATABASE_URL`, применяет миграции и загружает демо-данные. На боевой базе её не запускают. Prisma спросит подтверждение.
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npx prisma migrate reset
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Откройте [http://localhost:3000](http://localhost:3000). Без сессии панель уходит на `/login`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Вход
 
-## Deploy on Vercel
+На экране **Sign in** / **Sign in for HR**:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. В поле **Email** — значение `DEMO_HR_EMAIL`. По умолчанию `kira.sokolova@northwind.example`.
+2. В поле **Password** — тот `DEMO_HR_PASSWORD`, который стоял в `.env` в момент seed.
+3. Нажмите **Sign in**. Откроется обзор.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Неверная пара почты и пароля показывает одну ошибку: `Incorrect email or password.` Выход — **Log out** в шапке. Сессия живёт 7 дней.
+
+Пароль в репозиторий не записывается: seed хранит только хеш. Если поменять `DEMO_HR_PASSWORD` уже после seed, старый пароль продолжит действовать, пока демо-набор не будет создан заново:
+
+```bash
+npm run db:seed
+```
+
+Повторный seed удаляет текущие строки и собирает демо-набор с новым паролем. На боевой базе его не запускают.
