@@ -20,9 +20,33 @@ Rules, data, and acceptance criteria are in `docs/TZ.md`.
 
 - Node.js 24.15 or newer
 - npm
-- PostgreSQL 16 or newer
+- A running PostgreSQL 16 or newer database
 
-Docker is not part of this project. Run PostgreSQL locally, or point the app at any compatible host.
+Docker is not part of this project. Use a local PostgreSQL install, any compatible host, or the local server from `npx prisma dev` below.
+
+## Local database with `npx prisma dev`
+
+If you do not already have PostgreSQL, Prisma can start a local server in this project. Keep that process running while you develop.
+
+```bash
+npm install
+npx prisma dev
+```
+
+The command prints a `DATABASE_URL`. Copy the whole value into `.env`. The port is often not `5432`. Leave this terminal open, or free it with:
+
+```bash
+npx prisma dev --detach
+```
+
+List and stop a detached server:
+
+```bash
+npx prisma dev ls
+npx prisma dev stop default
+```
+
+Then finish the Setup section: fill the other `.env` variables, run `npx prisma migrate reset`, and start the app with `npm run dev`.
 
 ## Setup
 
@@ -38,7 +62,7 @@ Copy-Item .env.example .env
 
 | Variable | What to set |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string, for example `postgresql://USER:PASSWORD@localhost:5432/northwind_hr` |
+| `DATABASE_URL` | PostgreSQL connection string. From a normal install, for example `postgresql://USER:PASSWORD@localhost:5432/northwind_hr`. From `npx prisma dev`, paste the URL that command prints |
 | `SESSION_SECRET` | Session secret, at least 32 characters. Choose your own |
 | `DEMO_HR_EMAIL` | Sign-in email. Leave the template value to use `kira.sokolova@northwind.example` |
 | `DEMO_HR_PASSWORD` | Sign-in password. Choose your own. Seed stops if this variable is missing |
