@@ -5,7 +5,7 @@ import {
   requiredProgressLabel,
   requiredTaskCounts,
 } from "@/lib/hr/employee-card";
-import { isoFromDate } from "@/lib/hr/calendar-date";
+import { calendarDate, isoFromDate } from "@/lib/hr/calendar-date";
 import { addIsoDays, isIsoDate } from "@/lib/hr/dates";
 import type { EmployeeStatus } from "@/lib/hr/employees";
 import { employeeListHref } from "@/lib/hr/employees";
@@ -515,8 +515,12 @@ function personName(firstName: string, lastName: string): string {
   return `${firstName} ${lastName}`.trim();
 }
 
-async function readDashboardSource(): Promise<DashboardSource> {
-  const [employees, leaves, offboarding, onboarding, holidays, activity] =
+async function readDashboardSource(today: string): Promise<DashboardSource> {
+  const year = today.slice(0, 4);
+  const yearStart = calendarDate(`${year}-01-01`);
+  const yearEnd = calendarDate(`${year}-12-31`);
+
+  const [employees, leaves, offboarding, holidays, activity] =
     await Promise.all([
       prisma.employee.findMany({
         select: {
@@ -526,9 +530,12 @@ async function readDashboardSource(): Promise<DashboardSource> {
           status: true,
           startDate: true,
           department: { select: { name: true } },
+          onboardingTasks: { select: { required: true, status: true } },
         },
       }),
+      // Метрики, ближайшие отпуска и график дней используют только эти статусы.
       prisma.leaveRequest.findMany({
+        where: { status: { in: ["PENDING", "APPROVED"] } },
         select: {
           id: true,
           type: true,
@@ -548,18 +555,8 @@ async function readDashboardSource(): Promise<DashboardSource> {
           tasks: { select: { required: true, status: true } },
         },
       }),
-      prisma.employee.findMany({
-        where: { status: "ONBOARDING" },
-        select: {
-          id: true,
-          firstName: true,
-          lastName: true,
-          status: true,
-          startDate: true,
-          onboardingTasks: { select: { required: true, status: true } },
-        },
-      }),
       prisma.holiday.findMany({
+        where: { date: { gte: yearStart, lte: yearEnd } },
         select: { date: true },
         orderBy: { date: "asc" },
       }),
@@ -610,18 +607,20 @@ async function readDashboardSource(): Promise<DashboardSource> {
         requiredTotal: progress.total,
       };
     }),
-    onboarding: onboarding.map((employee) => {
-      const progress = requiredTaskCounts(employee.onboardingTasks);
-      return {
-        id: employee.id,
-        firstName: employee.firstName,
-        lastName: employee.lastName,
-        status: employee.status,
-        startDate: isoFromDate(employee.startDate),
-        requiredDone: progress.done,
-        requiredTotal: progress.total,
-      };
-    }),
+    onboarding: employees
+      .filter((employee) => employee.status === "ONBOARDING")
+      .map((employee) => {
+        const progress = requiredTaskCounts(employee.onboardingTasks);
+        return {
+          id: employee.id,
+          firstName: employee.firstName,
+          lastName: employee.lastName,
+          status: employee.status,
+          startDate: isoFromDate(employee.startDate),
+          requiredDone: progress.done,
+          requiredTotal: progress.total,
+        };
+      }),
     activity: activity.map((entry) => ({
       id: entry.id,
       createdAt: entry.createdAt.toISOString(),
@@ -642,5 +641,5 @@ export async function getDashboard(today: string): Promise<DashboardView> {
     return buildDashboard(emptySource(), today);
   }
 
-  return buildDashboard(await readDashboardSource(), today);
+  return buildDashboard(await readDashboardSource(today), today);
 }

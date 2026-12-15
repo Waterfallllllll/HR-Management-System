@@ -1,5 +1,27 @@
 # Прогресс
 
+## 2026-12-15 — Оценка оптимизации и точечные правки
+
+По навыку optimization-review: Redis, очереди, `use cache` и CDN вне MVP. Числовых бюджетов CWV в ТЗ нет; ориентир — демо-данные и один HR-пользователь. Индексы Prisma из раздела 12 ТЗ уже закрывают списки и фильтры.
+
+Сделано в коде: обзор читает сотрудников одним запросом (задачи оформления из той же выборки), заявки только `PENDING`/`APPROVED`, праздники — за год сегодняшней даты; журнал на странице режется в SQL (`count` + `skip`/`take`), подписи сущностей только для текущей страницы; графики Recharts на обзоре грузятся через `next/dynamic`, блок графиков с `content-visibility: auto`.
+
+Не трогали: схему индексов, Redis, воркеры, `use cache`, React Query.
+
+Новых переменных `.env` нет. Схема базы не менялась.
+
+Файлы: `lib/hr/dashboard.ts`, `lib/hr/audit-service.ts`, `components/dashboard/overview.tsx`.
+
+`npm run lint` прошёл. `npm run test:unit` — 151. `npm run test:integration` — 18. `npm run build` не запускался.
+
+## 2026-12-15 — README: локальная база через `npx prisma dev`
+
+В `README.md` добавлен раздел про `npx prisma dev`: установка зависимостей, запуск сервера, копирование `DATABASE_URL` в `.env`, режим `--detach`, `ls` и `stop`. Requirements и таблица переменных указывают, что база может быть обычным PostgreSQL или URL от этой команды. Docker по-прежнему не входит в проект.
+
+Новых переменных `.env` нет. Схема базы не менялась.
+
+Файлы: `README.md`.
+
 ## 2026-12-13 — Клиент Prisma в CI
 
 Модульный набор обзора не запускался: импорт `lib/hr/dashboard.ts` тянет `lib/db/prisma.ts`, а тот — `@/generated/prisma/client`. Каталог `generated/` в git не входит, пайплайн после `npm ci` сразу звал тесты. Теперь линт и каждый слой тестов сначала выполняют `prisma generate`. Генерация базу не открывает. В `prisma.config.ts` строка подключения читается через `process.env.DATABASE_URL`, поэтому CI без `.env` её не роняет. Тесты по-прежнему идут без `DATABASE_URL` и без PostgreSQL.

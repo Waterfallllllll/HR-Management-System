@@ -1,11 +1,24 @@
 import type { ReactNode } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 
-import { DashboardBarChart } from "@/components/dashboard/bar-chart";
 import { RequiredProgress } from "@/components/employees/required-progress";
 import { PageDescription } from "@/components/layout/page-description";
 import { LEAVE_TYPE_LABEL } from "@/lib/hr/employee-card";
 import { DASHBOARD_COPY, type DashboardView } from "@/lib/hr/dashboard";
+
+const DashboardBarChart = dynamic(
+  () =>
+    import("@/components/dashboard/bar-chart").then((mod) => mod.DashboardBarChart),
+  {
+    loading: () => (
+      <div
+        className="h-[260px] w-full rounded-sm bg-neutral"
+        aria-hidden
+      />
+    ),
+  },
+);
 
 const focusClassName =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary";
@@ -47,7 +60,13 @@ export function Overview({ view }: { view: DashboardView }) {
           moreHref={view.processesHref}
         />
       </div>
-      <div className="grid grid-cols-1 gap-4 min-[1024px]:grid-cols-2">
+      <div
+        className="grid grid-cols-1 gap-4 min-[1024px]:grid-cols-2"
+        style={{
+          contentVisibility: "auto",
+          containIntrinsicSize: "auto 360px",
+        }}
+      >
         <ChartPanel title={DASHBOARD_COPY.departmentTitle}>
           <DashboardBarChart
             title={DASHBOARD_COPY.departmentTitle}

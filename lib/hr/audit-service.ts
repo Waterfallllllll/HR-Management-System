@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/prisma";
 import {
+  AUDIT_PAGE_SIZE,
   buildAuditList,
   type AuditEntityType,
   type AuditListQuery,
@@ -77,32 +78,43 @@ async function recordLabels(
   return labels;
 }
 
-async function readAuditRows(
-  entityType: AuditEntityType | undefined,
-): Promise<AuditLogRow[]> {
-  const logs = await prisma.auditLog.findMany({
-    where: entityType ? { entityType } : undefined,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: {
-      id: true,
-      createdAt: true,
-      action: true,
-      entityType: true,
-      entityId: true,
-      actor: { select: { name: true } },
-    },
-  });
+async function readAuditPage(
+  query: AuditListQuery,
+): Promise<{ rows: AuditLogRow[]; total: number }> {
+  const where = query.entityType ? { entityType: query.entityType } : undefined;
+
+  const [total, logs] = await Promise.all([
+    prisma.auditLog.count({ where }),
+    prisma.auditLog.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: (query.page - 1) * AUDIT_PAGE_SIZE,
+      take: AUDIT_PAGE_SIZE,
+      select: {
+        id: true,
+        createdAt: true,
+        action: true,
+        entityType: true,
+        entityId: true,
+        actor: { select: { name: true } },
+      },
+    }),
+  ]);
+
   const labels = await recordLabels(logs);
 
-  return logs.map((log) => ({
-    id: log.id,
-    createdAt: log.createdAt.toISOString(),
-    action: log.action,
-    entityType: log.entityType,
-    entityId: log.entityId,
-    actorName: log.actor.name,
-    recordLabel: labels.get(`${log.entityType}:${log.entityId}`) ?? "",
-  }));
+  return {
+    total,
+    rows: logs.map((log) => ({
+      id: log.id,
+      createdAt: log.createdAt.toISOString(),
+      action: log.action,
+      entityType: log.entityType,
+      entityId: log.entityId,
+      actorName: log.actor.name,
+      recordLabel: labels.get(`${log.entityType}:${log.entityId}`) ?? "",
+    })),
+  };
 }
 
 /** Журнал читается из PostgreSQL. Страница и `GET /api/audit` вызывают одну функцию. */
@@ -113,5 +125,17 @@ export async function listAudit(
     return buildAuditList([], query);
   }
 
-  return buildAuditList(await readAuditRows(query.entityType), query);
+  // Страница режется в SQL: полный журнал в память не поднимаем.
+  const { rows, total } = await readAuditPage(query);
+  const page = buildAuditList(rows, {
+    page: 1,
+    entityType: query.entityType,
+  });
+
+  return {
+    items: page.items,
+    page: query.page,
+    pageSize: AUDIT_PAGE_SIZE,
+    total,
+  };
 }
